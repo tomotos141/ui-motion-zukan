@@ -1991,6 +1991,449 @@ const DEMOS = {
       }
     }
   ),
+
+  // ===== Slide Design (6) =====
+  'slide-one-message': () => mockScene(
+    `<div id="slBox" style="padding:7px 9px;border-radius:8px;border:1.5px solid #cbd5e1;font-size:9.5px;line-height:1.45;"></div>`,
+    (t, top, bot) => {
+      const b = document.getElementById('slBox');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：3つの話題を1枚に詰め込み');
+        applyPill(bot, 'bad', '文字だらけで聴き手がどこを見るか迷う');
+        b.style.borderColor = '#ef4444'; b.style.background = '#fef2f2'; b.style.color = '#991b1b';
+        b.innerHTML = '①売上推移と②採用課題と③来月のシフト変更と④新機材について…（文字ぎっしり）';
+      } else {
+        applyPill(top, 'ok', 'OK：1スライド1メッセージ');
+        applyPill(bot, 'ok', '上部に結論1行＋中央に根拠図1つだけ');
+        b.style.borderColor = '#10b981'; b.style.background = '#ecfdf5'; b.style.color = '#065f46';
+        b.innerHTML = '<div style="font-size:11px;font-weight:900;">結論：予約導線改善でCVが1.4倍</div><div style="margin-top:4px;padding:4px;border-radius:5px;background:#d1fae5;text-align:center;font-size:9px;font-weight:800;">[ 根拠グラフ 1つだけ ]</div>';
+      }
+    }
+  ),
+
+  'slide-prep': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:4px;">
+       ${[
+         ['P', '結論：まず管理限定で公開すべき'],
+         ['R', '理由：誤表記チェックを先に終えるため'],
+         ['E', '具体例：先週の図鑑でも3点修正できた'],
+         ['P', '再結論：今週確認→来週全職員へ開放'],
+       ].map((it, i) => `<div id="pr${i}" style="display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:6px;background:#f8fafc;border:1px solid #cbd5e1;font-size:9px;font-weight:800;"><span style="width:16px;height:16px;border-radius:4px;background:#0ea5e9;color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">${it[0]}</span>${it[1]}</div>`).join('')}
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`pr${i}`);
+        el.style.opacity = i <= idx ? '1' : '0.3';
+        el.style.borderColor = i === idx ? '#0ea5e9' : '#cbd5e1';
+      }
+      applyPill(top, idx === 3 ? 'ok' : 'info', 'PREP法（結論ファーストの4段）');
+      applyPill(bot, 'ok', '最初の10秒で結論を伝えて迷わせない');
+    }
+  ),
+
+  'slide-z-f-eye': () => mockScene(
+    `<svg width="260" height="82" viewBox="0 0 260 82" style="display:block;margin:0 auto;">
+       <rect x="8" y="6" width="244" height="70" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+       <path id="zfP" d="M 32 22 L 228 22 L 32 62 L 228 62" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="460" stroke-dashoffset="460" stroke-linecap="round" stroke-linejoin="round"/>
+       <circle cx="32" cy="22" r="5" fill="#0ea5e9"/><text x="42" y="25" font-size="8.5" font-weight="900" fill="#0369a1">①結論</text>
+       <circle cx="228" cy="22" r="5" fill="#0ea5e9"/><text x="192" y="25" font-size="8.5" font-weight="800" fill="#475569">②補足</text>
+       <circle cx="32" cy="62" r="5" fill="#0ea5e9"/><text x="42" y="65" font-size="8.5" font-weight="800" fill="#475569">③根拠図</text>
+       <circle cx="228" cy="62" r="6" fill="#10b981"/><text x="180" y="65" font-size="8.5" font-weight="900" fill="#065f46">④行動</text>
+     </svg>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.08, 0.85);
+      document.getElementById('zfP').setAttribute('stroke-dashoffset', (460 * (1 - p)).toFixed(1));
+      applyPill(top, 'info', 'Zの法則（左上→右上→左下→右下）');
+      applyPill(bot, 'ok', '視線の自然な流れに沿って要点を配置');
+    }
+  ),
+
+  'slide-chart-focus': () => mockScene(
+    `<div style="display:flex;align-items:flex-end;justify-content:center;gap:14px;height:76px;padding:6px 0;">
+       <div id="cfB0" style="width:32px;height:36px;border-radius:6px 6px 0 0;"></div>
+       <div id="cfB1" style="width:32px;height:44px;border-radius:6px 6px 0 0;"></div>
+       <div id="cfB2" style="width:32px;height:66px;border-radius:6px 6px 0 0;position:relative;"></div>
+       <div id="cfB3" style="width:32px;height:40px;border-radius:6px 6px 0 0;"></div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.46;
+      const ngCols = ['#ef4444', '#f59e0b', '#0ea5e9', '#a855f7'];
+      const okCols = ['#cbd5e1', '#cbd5e1', '#0f766e', '#cbd5e1'];
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`cfB${i}`).style.background = ok ? okCols[i] : ngCols[i];
+      }
+      applyPill(top, ok ? 'ok' : 'bad', ok ? 'OK：伝えたい1本だけ強調色' : 'NG：全部カラフルで主張がぼやける');
+      applyPill(bot, ok ? 'ok' : 'bad', '他をグレーに落とすと0.5秒で伝わる');
+    }
+  ),
+
+  'slide-bullet-to-visual': () => mockScene(
+    `<div id="bvBox"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('bvBox');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：文字だけの箇条書き羅列');
+        applyPill(bot, 'bad', '読む気が起きず記憶にも残らない');
+        box.innerHTML = '<div style="font-size:9.5px;color:#475569;line-height:1.6;">・まずヒアリングを行います<br/>・次に現状の課題を整理します<br/>・最後に改善案を実行します</div>';
+      } else {
+        applyPill(top, 'ok', 'OK：ステップ図解（3カード＋矢印）');
+        applyPill(bot, 'ok', '構造が見えるだけで理解速度が3倍に');
+        box.innerHTML = '<div style="display:flex;align-items:center;gap:5px;"><div style="flex:1;padding:8px 4px;border-radius:7px;background:#e0f2fe;color:#0369a1;font-size:9px;font-weight:900;text-align:center;">① 聴く</div><span>→</span><div style="flex:1;padding:8px 4px;border-radius:7px;background:#fef3c7;color:#92400e;font-size:9px;font-weight:900;text-align:center;">② 整理</div><span>→</span><div style="flex:1;padding:8px 4px;border-radius:7px;background:#dcfce7;color:#15803d;font-size:9px;font-weight:900;text-align:center;">③ 実行</div></div>';
+      }
+    }
+  ),
+
+  'slide-handout-vs-talk': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="ht0" style="flex:1;padding:8px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">投影スライド</div>
+         <div style="font-size:12px;font-weight:900;color:#0f172a;margin-top:4px;">30字以内</div>
+         <div style="font-size:8px;color:#475569;margin-top:2px;">話を聴かせる</div>
+       </div>
+       <div id="ht1" style="flex:1;padding:8px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#334155;">配布資料・メモ</div>
+         <div style="font-size:10px;font-weight:900;color:#475569;margin-top:4px;">詳細数値・根拠</div>
+         <div style="font-size:8px;color:#64748b;margin-top:2px;">後から読み返す</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const talk = t < 0.5;
+      document.getElementById('ht0').style.opacity = talk ? '1' : '0.4';
+      document.getElementById('ht1').style.opacity = talk ? '0.4' : '1';
+      applyPill(top, talk ? 'info' : 'ok', talk ? '投影用：文字を削って視線を話者へ' : '配布用：根拠や詳細は別メモへ分離');
+      applyPill(bot, 'ok', '1枚に両方詰め込まないのがプロ資料');
+    }
+  ),
+
+  // ===== Video / Shorts (6) =====
+  'video-3sec-hook': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div id="vhBar" style="height:26px;border-radius:7px;display:flex;overflow:hidden;border:1px solid #cbd5e1;font-size:9px;font-weight:900;"></div>
+       <div id="vhSub" style="font-size:9.5px;font-weight:800;text-align:center;"></div>
+     </div>`,
+    (t, top, bot) => {
+      const bar = document.getElementById('vhBar'), sub = document.getElementById('vhSub');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：冒頭挨拶で3秒離脱（維持率 35%）');
+        applyPill(bot, 'bad', '「こんにちは、今日は…」でスワイプされる');
+        bar.innerHTML = '<div style="width:35%;background:#fecaca;color:#991b1b;display:flex;align-items:center;justify-content:center;">0-3秒: 挨拶</div><div style="flex:1;background:#f1f5f9;color:#94a3b8;display:flex;align-items:center;justify-content:center;">離脱…</div>';
+        sub.textContent = '本題に入る前に視聴者が離れてしまう'; sub.style.color = '#b91c1c';
+      } else {
+        applyPill(top, 'ok', 'OK：冒頭3秒フック（維持率 78%）');
+        applyPill(bot, 'ok', '結論・疑問・変化後の映像を最初に先出し');
+        bar.innerHTML = '<div style="width:30%;background:#f59e0b;color:#ffffff;display:flex;align-items:center;justify-content:center;">⚡結論先出し</div><div style="flex:1;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;">最後まで視聴 ✓</div>';
+        sub.textContent = '最初の3秒で「見る理由」を即提示！'; sub.style.color = '#15803d';
+      }
+    }
+  ),
+
+  'video-jump-cut': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div id="jcTrack" style="height:26px;display:flex;gap:3px;align-items:center;"></div>
+       <div id="jcNote" style="font-size:9.5px;font-weight:800;text-align:center;"></div>
+     </div>`,
+    (t, top, bot) => {
+      const tr = document.getElementById('jcTrack'), nt = document.getElementById('jcNote');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'Before：無音・「えーと」で間延び');
+        applyPill(bot, 'bad', 'スマホ視聴では1秒の間でも離脱の原因');
+        tr.innerHTML = '<div style="flex:2;height:100%;border-radius:4px;background:#0ea5e9;"></div><div style="flex:1.5;height:40%;border-radius:4px;background:#fecaca;"></div><div style="flex:2;height:100%;border-radius:4px;background:#0ea5e9;"></div><div style="flex:1.5;height:40%;border-radius:4px;background:#fecaca;"></div>';
+        nt.textContent = '赤い無音・フィラー区間がテンポを落とす'; nt.style.color = '#b91c1c';
+      } else {
+        applyPill(top, 'ok', 'After：ジェットカットでテンポ2倍！');
+        applyPill(bot, 'ok', '無音を詰めるだけでプロっぽいリズムに');
+        tr.innerHTML = '<div style="flex:1;height:100%;border-radius:4px;background:#10b981;"></div><div style="flex:1;height:100%;border-radius:4px;background:#10b981;"></div><div style="flex:1;height:100%;border-radius:4px;background:#10b981;"></div>';
+        nt.textContent = '✓ 無音ゼロでスッと頭に入るテンポ'; nt.style.color = '#15803d';
+      }
+    }
+  ),
+
+  'video-broll': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:5px;">
+       <div id="brTop" style="padding:6px 9px;border-radius:7px;background:#fef3c7;border:1.5px dashed #f59e0b;font-size:9.5px;font-weight:900;color:#92400e;text-align:center;">🎬 Bロール（現場手元・図解・画面）</div>
+       <div style="padding:6px 9px;border-radius:7px;background:#e0f2fe;border:1.5px solid #0ea5e9;font-size:9.5px;font-weight:900;color:#0369a1;text-align:center;">🎤 Aロール（話し手の音声はそのまま継続）</div>
+     </div>`,
+    (t, top, bot) => {
+      const on = t >= 0.42;
+      const b = document.getElementById('brTop');
+      b.style.opacity = on ? '1' : '0.25';
+      b.style.borderStyle = on ? 'solid' : 'dashed';
+      applyPill(top, on ? 'ok' : 'info', on ? '音声は止めず上にBロールを重ねる' : '話し手だけだと画面が単調になりやすい');
+      applyPill(bot, 'ok', '視覚的な変化が増えて視聴維持率が上がる');
+    }
+  ),
+
+  'video-telop-hierarchy': () => mockScene(
+    `<div style="position:relative;height:78px;border:1.5px solid #cbd5e1;border-radius:8px;background:#f8fafc;overflow:hidden;">
+       <div style="position:absolute;top:0;left:0;right:0;height:14px;background:#fee2e2;font-size:7.5px;color:#b91c1c;text-align:center;font-weight:800;">上部NG領域</div>
+       <div style="position:absolute;bottom:0;left:0;right:0;height:16px;background:#fee2e2;font-size:7.5px;color:#b91c1c;text-align:center;font-weight:800;">下部UI被りNG領域</div>
+       <div style="position:absolute;top:14px;bottom:16px;right:0;width:30px;background:#fee2e2;font-size:7.5px;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-weight:800;">UI</div>
+       <div id="tpTxt" style="position:absolute;left:10px;right:36px;top:24px;text-align:center;font-size:11px;font-weight:900;color:#0f172a;">安全領域に<span style="color:#0f766e;font-size:13px;">重要語</span>を配置</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.45;
+      document.getElementById('tpTxt').style.top = ok ? '25px' : '58px';
+      applyPill(top, ok ? 'ok' : 'bad', ok ? 'OK：安全領域＋キーワード強調' : 'NG：SNSのUIボタンに文字が隠れる');
+      applyPill(bot, 'ok', '無音視聴でも2行以内で一目で読める');
+    }
+  ),
+
+  'video-pacing-pattern': () => mockScene(
+    `<div style="display:flex;gap:5px;">
+       ${['0-4s\nフック', '4-8s\nズーム', '8-12s\nBロール', '12-16s\n図解'].map((s, i) => `<div id="pp${i}" style="flex:1;padding:10px 3px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;font-size:8.5px;font-weight:900;white-space:pre-line;">${s}</div>`).join('')}
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`pp${i}`);
+        el.style.borderColor = i === idx ? '#0ea5e9' : '#cbd5e1';
+        el.style.background = i === idx ? '#e0f2fe' : '#f8fafc';
+        el.style.transform = i === idx ? 'translateY(-3px)' : 'none';
+      }
+      applyPill(top, 'info', 'パターンインタラプト（3〜5秒ごとに変化）');
+      applyPill(bot, 'ok', '小さな視覚変化で中盤の離脱を防ぐ');
+    }
+  ),
+
+  'video-cta-loop': () => mockScene(
+    `<div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0;">
+       <div id="vlEnd" style="padding:8px 12px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;font-size:9.5px;font-weight:900;color:#0369a1;">「…だからこそ」</div>
+       <div style="font-size:16px;font-weight:900;color:#10b981;">↻</div>
+       <div id="vlTop" style="padding:8px 12px;border-radius:8px;background:#dcfce7;border:1.5px solid #10b981;font-size:9.5px;font-weight:900;color:#15803d;">「冒頭へ自然ループ！」</div>
+     </div>`,
+    (t, top, bot) => {
+      const lp = t >= 0.45;
+      document.getElementById('vlTop').style.transform = lp ? 'scale(1.06)' : 'scale(1)';
+      applyPill(top, lp ? 'ok' : 'info', lp ? '挨拶ゼロで冒頭へ繋ぐシームレスループ' : '「ご視聴ありがとう」で閉じられるのを防ぐ');
+      applyPill(bot, 'ok', '視聴維持率UP＋1つだけの明確なCTA');
+    }
+  ),
+
+  // ===== Hiring & Onboarding (6) =====
+  'hire-funnel': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+       <div style="width:100%;padding:3px;border-radius:5px;background:#e0f2fe;text-align:center;font-size:9px;font-weight:900;color:#0369a1;">求人閲覧：100名</div>
+       <div id="hf1" style="width:74%;padding:3px;border-radius:5px;background:#fef3c7;border:1.5px solid #f59e0b;text-align:center;font-size:9px;font-weight:900;color:#92400e;">見学：8名 ← ボトルネック！</div>
+       <div style="width:52%;padding:3px;border-radius:5px;background:#dcfce7;text-align:center;font-size:9px;font-weight:900;color:#15803d;">応募→内定→定着</div>
+     </div>`,
+    (t, top, bot) => {
+      const hi = t >= 0.4;
+      document.getElementById('hf1').style.transform = hi ? 'scale(1.05)' : 'scale(1)';
+      applyPill(top, hi ? 'warn' : 'info', hi ? '一番落ちている1段階を数値で特定' : '採用ファネル（認知→見学→応募→定着）');
+      applyPill(bot, 'ok', '感覚ではなく歩留まり最小の箇所から改善');
+    }
+  ),
+
+  'hire-rjp': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="rj0" style="flex:1;padding:7px;border-radius:8px;background:#fef2f2;border:1.5px solid #ef4444;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#991b1b;">良い面だけ盛る</div>
+         <div style="font-size:8.5px;color:#b91c1c;margin-top:4px;">入社後ギャップ<br/>→ 早期離職 ✕</div>
+       </div>
+       <div id="rj1" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">RJP（正直開示）</div>
+         <div style="font-size:8.5px;color:#047857;margin-top:4px;">大変さも事前共有<br/>→ 納得定着 ✓</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.48;
+      document.getElementById('rj0').style.opacity = ok ? '0.35' : '1';
+      document.getElementById('rj1').style.opacity = ok ? '1' : '0.35';
+      applyPill(top, ok ? 'ok' : 'bad', ok ? 'OK：リアルを伝えてミスマッチ防止' : 'NG：キラキラ求人→入社後すぐ辞める');
+      applyPill(bot, 'ok', '合う人が納得して応募し長く定着する');
+    }
+  ),
+
+  'hire-structured-interview': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="si0" style="flex:1;padding:7px;border-radius:8px;background:#fef2f2;border:1.5px solid #ef4444;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#991b1b;">感覚・雑談面接</div>
+         <div style="font-size:8.5px;color:#b91c1c;margin-top:4px;">面接官ごとに<br/>評価がブレる</div>
+       </div>
+       <div id="si1" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">構造化面接</div>
+         <div style="font-size:8.5px;color:#047857;margin-top:4px;">共通質問＋採点軸<br/>→ 公平・高精度</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.48;
+      document.getElementById('si0').style.opacity = ok ? '0.35' : '1';
+      document.getElementById('si1').style.opacity = ok ? '1' : '0.35';
+      applyPill(top, ok ? 'ok' : 'bad', ok ? 'OK：質問と1〜5点基準を全員で統一' : 'NG：話し上手な印象に引っ張られる');
+      applyPill(bot, 'ok', '見極め精度が上がり採用ミスが減る');
+    }
+  ),
+
+  'hire-star': () => mockScene(
+    `<div style="display:flex;gap:5px;">
+       ${[
+         ['S', '状況', 'どんな場面？'],
+         ['T', '課題', '何が問題？'],
+         ['A', '行動', '本人が何をした？'],
+         ['R', '結果', 'どう変わった？'],
+       ].map((it, i) => `<div id="st${i}" style="flex:1;padding:7px 3px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;"><div style="font-size:11px;font-weight:900;color:#0369a1;">${it[0]}</div><div style="font-size:8.5px;font-weight:900;color:#0f172a;">${it[1]}</div><div style="font-size:7.5px;color:#64748b;margin-top:2px;">${it[2]}</div></div>`).join('')}
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`st${i}`);
+        el.style.borderColor = i === idx ? (i === 2 ? '#10b981' : '#0ea5e9') : '#cbd5e1';
+        el.style.background = i === idx ? (i === 2 ? '#ecfdf5' : '#e0f2fe') : '#f8fafc';
+      }
+      applyPill(top, idx === 2 ? 'ok' : 'info', idx === 2 ? '★ 特に「A（本人の行動）」を深く掘る' : 'STAR法（過去の事実を4段で確認）');
+      applyPill(bot, 'ok', '意気込みではなく再現性ある行動事実を見抜く');
+    }
+  ),
+
+  'hire-onboarding-30-60-90': () => mockScene(
+    `<div style="display:flex;gap:6px;">
+       <div id="ob0" style="flex:1;padding:7px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;"><div style="font-size:10px;font-weight:900;color:#0369a1;">30日</div><div style="font-size:8.5px;color:#475569;margin-top:3px;">安心と慣れ<br/>基本ルール</div></div>
+       <div id="ob1" style="flex:1;padding:7px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;"><div style="font-size:10px;font-weight:900;color:#b45309;">60日</div><div style="font-size:8.5px;color:#475569;margin-top:3px;">独り立ち<br/>定型を回す</div></div>
+       <div id="ob2" style="flex:1;padding:7px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;"><div style="font-size:10px;font-weight:900;color:#15803d;">90日</div><div style="font-size:8.5px;color:#475569;margin-top:3px;">チーム貢献<br/>改善提案</div></div>
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      const cols = ['#0ea5e9', '#f59e0b', '#10b981'];
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`ob${i}`);
+        el.style.borderColor = i <= idx ? cols[i] : '#cbd5e1';
+        el.style.transform = i === idx ? 'translateY(-3px)' : 'none';
+      }
+      applyPill(top, ['info', 'warn', 'ok'][idx], ['30日：心理的安全と基本習得', '60日：基本業務を1人で完走', '90日：チームに貢献・定着完了'][idx]);
+      applyPill(bot, 'ok', '到達目標を段階で見せると新人の不安が消える');
+    }
+  ),
+
+  'hire-evp': () => mockScene(
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+       ${['💰 報酬・評価', '🌱 成長・教育', '🤝 チーム文化', '⏰ 働きやすさ'].map((s, i) => `<div id="ev${i}" style="padding:7px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;font-size:9.5px;font-weight:900;">${s}</div>`).join('')}
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`ev${i}`);
+        el.style.borderColor = i === idx ? '#0ea5e9' : '#cbd5e1';
+        el.style.background = i === idx ? '#e0f2fe' : '#f8fafc';
+      }
+      applyPill(top, 'info', 'EVP（ここで働く価値の4軸）');
+      applyPill(bot, 'ok', '給与以外の選ばれる理由を言語化して差別化');
+    }
+  ),
+
+  // ===== Management / Ops Improvement (6) =====
+  'mgmt-bottleneck': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:4px;height:66px;">
+       <div style="flex:1;height:44px;border-radius:6px;background:#bae6fd;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#0369a1;">工程A</div>
+       <div id="bnMid" style="flex:1;height:18px;border-radius:6px;background:#fecaca;border:1.5px solid #ef4444;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;color:#991b1b;">詰まり</div>
+       <div style="flex:1;height:44px;border-radius:6px;background:#bae6fd;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#0369a1;">工程C</div>
+     </div>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.45, 0.65);
+      const mid = document.getElementById('bnMid');
+      mid.style.height = `${lerp(18, 44, p).toFixed(0)}px`;
+      mid.style.background = p > 0.5 ? '#dcfce7' : '#fecaca';
+      mid.style.borderColor = p > 0.5 ? '#10b981' : '#ef4444';
+      mid.style.color = p > 0.5 ? '#15803d' : '#991b1b';
+      mid.textContent = p > 0.5 ? '解消 ✓' : 'ボトルネック';
+      applyPill(top, p > 0.5 ? 'ok' : 'bad', p > 0.5 ? '一番狭い1箇所を広げると全体が一気に速くなる' : '一番狭い工程が全体の速度を決めている');
+      applyPill(bot, 'ok', '他の工程を速くするより詰まり1点に集中');
+    }
+  ),
+
+  'mgmt-eisenhower': () => mockScene(
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+       <div style="padding:6px;border-radius:7px;background:#fef2f2;border:1px solid #fca5a5;font-size:8.5px;font-weight:800;color:#991b1b;">① 緊急×重要<br/>（火消し）</div>
+       <div id="ei2" style="padding:6px;border-radius:7px;background:#ecfdf5;border:2px solid #10b981;font-size:8.5px;font-weight:900;color:#065f46;">★② 重要×非緊急<br/>（仕組み化・教育）</div>
+       <div style="padding:6px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;font-size:8.5px;color:#64748b;">③ 緊急×非重要<br/>（委譲・削減）</div>
+       <div style="padding:6px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;font-size:8.5px;color:#94a3b8;">④ 非緊急×非重要<br/>（やめる）</div>
+     </div>`,
+    (t, top, bot) => {
+      const pop = t >= 0.42 && t < 0.88;
+      document.getElementById('ei2').style.transform = pop ? 'scale(1.05)' : 'scale(1)';
+      applyPill(top, 'ok', '第2領域（重要×非緊急）を先に確保！');
+      applyPill(bot, 'ok', '仕組み化に投資しないと火消しが永遠に続く');
+    }
+  ),
+
+  'mgmt-raci': () => mockScene(
+    `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+       ${[
+         ['R', '実行', '手を動かす'],
+         ['A', '最終責任', '必ず1人'],
+         ['C', '相談', '意見を聴く'],
+         ['I', '共有', '結果報告'],
+       ].map((it, i) => `<div id="rc${i}" style="padding:7px 2px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;"><div style="font-size:12px;font-weight:900;color:#0369a1;">${it[0]}</div><div style="font-size:8.5px;font-weight:900;">${it[1]}</div><div style="font-size:7.5px;color:#64748b;">${it[2]}</div></div>`).join('')}
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`rc${i}`);
+        el.style.borderColor = i === idx ? (i === 1 ? '#f59e0b' : '#0ea5e9') : '#cbd5e1';
+        el.style.background = i === idx ? (i === 1 ? '#fef3c7' : '#e0f2fe') : '#f8fafc';
+      }
+      applyPill(top, idx === 1 ? 'warn' : 'info', idx === 1 ? '★ 最終決定責任（A）は必ず1人に絞る' : 'RACI（役割と責任の見える化）');
+      applyPill(bot, 'ok', '「誰かがやるはず」の抜け漏れを仕組みでゼロに');
+    }
+  ),
+
+  'mgmt-as-is-to-be': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:6px;">
+       <div style="flex:1;padding:8px 5px;border-radius:8px;background:#fef2f2;border:1.5px solid #fca5a5;text-align:center;"><div style="font-size:9px;font-weight:900;color:#991b1b;">As-Is</div><div style="font-size:8px;color:#b91c1c;margin-top:2px;">現状の困り</div></div>
+       <div id="atGap" style="padding:4px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:8.5px;font-weight:900;">ギャップ→改善</div>
+       <div style="flex:1;padding:8px 5px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;"><div style="font-size:9px;font-weight:900;color:#065f46;">To-Be</div><div style="font-size:8px;color:#047857;margin-top:2px;">理想の姿</div></div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.45;
+      document.getElementById('atGap').style.transform = ok ? 'scale(1.08)' : 'scale(1)';
+      applyPill(top, ok ? 'ok' : 'info', ok ? 'ギャップを埋める最小の一手を選ぶ' : 'いきなりツール選びから始めない');
+      applyPill(bot, 'ok', '現状→理想→差分の順に整理して手戻り防止');
+    }
+  ),
+
+  'mgmt-pdca-ooda': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="po0" style="flex:1;padding:7px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;text-align:center;">
+         <div style="font-size:10px;font-weight:900;color:#0369a1;">PDCA</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:3px;">定常業務の磨き込み<br/>計画→実行→検証</div>
+       </div>
+       <div id="po1" style="flex:1;padding:7px;border-radius:8px;background:#fef3c7;border:1.5px solid #f59e0b;text-align:center;">
+         <div style="font-size:10px;font-weight:900;color:#92400e;">OODA</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:3px;">変化・初動の即断<br/>観察→判断→行動</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ooda = t >= 0.5;
+      document.getElementById('po0').style.opacity = ooda ? '0.35' : '1';
+      document.getElementById('po1').style.opacity = ooda ? '1' : '0.35';
+      applyPill(top, ooda ? 'warn' : 'info', ooda ? 'OODA：変化が速い現場で素早く動く' : 'PDCA：安定した定常運用の品質を上げる');
+      applyPill(bot, 'ok', '場面に合わせて2つのループを使い分け');
+    }
+  ),
+
+  'mgmt-one-on-one': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="oo0" style="flex:1;padding:7px;border-radius:8px;background:#fef2f2;border:1.5px solid #ef4444;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#991b1b;">✕ 進捗詰め会</div>
+         <div style="font-size:8.5px;color:#b91c1c;margin-top:4px;">上司が8割話す<br/>→ 本音が出ない</div>
+       </div>
+       <div id="oo1" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">✓ 相手主役1on1</div>
+         <div style="font-size:8.5px;color:#047857;margin-top:4px;">部下の詰まりを聴く<br/>→ 障害を取除く</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.48;
+      document.getElementById('oo0').style.opacity = ok ? '0.35' : '1';
+      document.getElementById('oo1').style.opacity = ok ? '1' : '0.35';
+      applyPill(top, ok ? 'ok' : 'bad', ok ? 'OK：相手が7割話す・詰まり解消の場' : 'NG：ただの業務報告会になっている');
+      applyPill(bot, 'ok', '心理的安全性を保ち離職予兆を早期に拾う');
+    }
+  ),
 };
 
 let currentRender = null;
