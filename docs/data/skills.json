@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-20",
-  "total": 56,
+  "total": 20,
   "categories": [
     {
       "id": "all",
@@ -36,11 +36,6 @@
       "id": "automation",
       "label": "ブラウザ・PC操作",
       "short": "ブラウザ・PC"
-    },
-    {
-      "id": "creative",
-      "label": "画像・音声・創作",
-      "short": "画像・創作"
     }
   ],
   "skills": [
@@ -57,38 +52,6 @@
         "ブリーフィング",
         "ログ要約",
         "朝活"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "grove-insight",
-      "name": "grove-insight",
-      "command": "/grove-insight",
-      "category": "research",
-      "title": "問いの木・抽象化リサーチ（Grove Insight）",
-      "summary": "問いの木を深く伸ばし、集めた事実を一度抽象化してから一本の論に組み直す構造化ディープリサーチ。",
-      "when": "単なる情報収集ではなく、構造や本質を1本の論として整理したいとき",
-      "prompt": "/grove-insight この課題の背景と構造を掘り下げて1本の論にまとめて",
-      "tags": [
-        "構造化",
-        "抽象化",
-        "ディープリサーチ"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "grove-search",
-      "name": "grove-search",
-      "command": "/grove-search",
-      "category": "research",
-      "title": "深掘り検索（Grove Search）",
-      "summary": "検索語をそのまま投げても届かない情報を、検索クエリ自体を深く展開して掘り起こすディープリサーチ。",
-      "when": "現状のニュースや複数ソースを幅広く正確に集めて整理したいとき",
-      "prompt": "/grove-search このテーマの最新動向を複数ソースから深掘り検索して整理して",
-      "tags": [
-        "検索",
-        "ニュース",
-        "網羅調査"
       ],
       "manualOnly": false
     },
@@ -129,22 +92,6 @@
       "manualOnly": true
     },
     {
-      "id": "creating-visual-explainers",
-      "name": "creating-visual-explainers",
-      "command": "/creating-visual-explainers",
-      "category": "visual",
-      "title": "図解HTMLエクスプレイナー生成",
-      "summary": "任意のトピックを分かりやすいイラスト・図入りの1枚HTML解説ページとして生成するスキル。",
-      "when": "複雑な仕組みや概念を1ページのビジュアル解説HTMLにまとめたいとき",
-      "prompt": "/creating-visual-explainers この仕組みを図解たっぷりの1枚HTML解説にして",
-      "tags": [
-        "HTML",
-        "図解",
-        "解説ページ"
-      ],
-      "manualOnly": false
-    },
-    {
       "id": "eli5",
       "name": "eli5",
       "command": "/eli5",
@@ -174,72 +121,6 @@
         "図鑑",
         "3Dアイコン",
         "Playwright"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "notebooklm-slides",
-      "name": "notebooklm-slides",
-      "command": "/notebooklm-slides",
-      "category": "visual",
-      "title": "NotebookLM スライド生成・改善",
-      "summary": "NotebookLM を使ったスライド生成のプロンプト設計やブラッシュアップを支援するスキル。",
-      "when": "資料を NotebookLM に渡して見やすいスライドを作らせたいとき",
-      "prompt": "/notebooklm-slides この資料からNotebookLMでスライドを作る指示を組み立てて",
-      "tags": [
-        "NotebookLM",
-        "スライド",
-        "資料作成"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "remotion",
-      "name": "remotion",
-      "command": "/remotion",
-      "category": "visual",
-      "title": "Remotion ウォークスルー動画生成",
-      "summary": "Stitch プロジェクト等からスムーズな遷移・ズーム・テキストオーバーレイ付きの動画を Remotion で生成。",
-      "when": "UIデモやプロダクト紹介のモーション動画をコードベースで作りたいとき",
-      "prompt": "/remotion この画面構成からズームとテロップ付きのウォークスルー動画を作って",
-      "tags": [
-        "Remotion",
-        "動画生成",
-        "React",
-        "モーション"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "screencast-explainer",
-      "name": "screencast-explainer",
-      "command": "/screencast-explainer",
-      "category": "visual",
-      "title": "画面録画→解説動画仕上げ",
-      "summary": "生の画面録画 MP4 に HTML/PNG オーバーレイや音声ナレーションを加えて解説動画へ仕上げるスキル。",
-      "when": "操作デモの録画をテロップ・解説音声つきの分かりやすい動画にしたいとき",
-      "prompt": "/screencast-explainer この画面録画MP4に解説テロップとナレーションを付けて",
-      "tags": [
-        "動画",
-        "画面録画",
-        "オーバーレイ",
-        "解説"
-      ],
-      "manualOnly": true
-    },
-    {
-      "id": "slide-deck",
-      "name": "slide-deck",
-      "command": "/slide-deck",
-      "category": "visual",
-      "title": "汎用 PowerPoint スライド生成",
-      "summary": "原稿から「一言」を抜き、構成→1枚仕上げ→全体展開の順で汎用 PowerPoint（.pptx）スライドを組み立てる。",
-      "when": "企画書・発表資料の .pptx スライドをゼロから構成して作りたいとき",
-      "prompt": "/slide-deck この原稿から伝わる構成でPowerPointスライドを作って",
-      "tags": [
-        "スライド",
-        "PPTX",
-        "構成設計"
       ],
       "manualOnly": false
     },
@@ -304,38 +185,6 @@
         "執筆",
         "文章設計",
         "レビュー"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "writing-goal-conditions",
-      "name": "writing-goal-conditions",
-      "command": "/writing-goal-conditions",
-      "category": "writing",
-      "title": "/goal 完了条件ビルダー",
-      "summary": "自律実行（/goal 等）にそのまま貼れる、検証可能で曖昧さのない完了条件を1本に書き上げるスキル。",
-      "when": "長時間・自律タスクを任せる前にブレない完了条件を言語化したいとき",
-      "prompt": "/writing-goal-conditions このタスクの検証可能な完了条件を1本にまとめて",
-      "tags": [
-        "完了条件",
-        "要件定義",
-        "自律実行"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "writing-proposals",
-      "name": "writing-proposals",
-      "command": "/writing-proposals",
-      "category": "writing",
-      "title": "結論ファースト提案書ビルダー",
-      "summary": "対話で材料を引き出し、意思決定者に刺さる結論ファーストの提案文書・提案書を作成するスキル。",
-      "when": "新しい企画や改善案を通すための提案文・提案書を書きたいとき",
-      "prompt": "/writing-proposals この案を通すための結論ファーストな提案書を作って",
-      "tags": [
-        "提案書",
-        "企画",
-        "結論ファースト"
       ],
       "manualOnly": false
     },
@@ -421,38 +270,6 @@
       "manualOnly": false
     },
     {
-      "id": "orca-linear",
-      "name": "orca-linear",
-      "command": "/orca-linear",
-      "category": "dev",
-      "title": "Linear チケット連携（Orca）",
-      "summary": "Linear の Issue 確認・ステータス更新・完了コメント・フォローアップ起票を CLI 経由で安全に進める。",
-      "when": "Linear チケットと紐づけて実装・PRリンク記録・状態遷移を管理したいとき",
-      "prompt": "/orca-linear 対象のLinearチケットを確認して完了コメントと状態更新を進めて",
-      "tags": [
-        "Linear",
-        "チケット管理",
-        "タスク連携"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "orchestration",
-      "name": "orchestration",
-      "command": "/orchestration",
-      "category": "dev",
-      "title": "マルチエージェント並列統括",
-      "summary": "複数ワーカーエージェントへ仕事を分解・並列委譲し、結果を集約して1つの成果へまとめる手順。",
-      "when": "独立した複数タスクを並列ワーカーで一気にさばきたいとき",
-      "prompt": "/orchestration この作業を並列ワーカーに分解して結果を集約して",
-      "tags": [
-        "並列処理",
-        "マルチエージェント",
-        "オーケストレーション"
-      ],
-      "manualOnly": false
-    },
-    {
       "id": "ponytail",
       "name": "ponytail",
       "command": "/ponytail",
@@ -465,38 +282,6 @@
         "リファクタ",
         "シンプル化",
         "コード監査"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "splitting-into-prs",
-      "name": "splitting-into-prs",
-      "command": "/splitting-into-prs",
-      "category": "dev",
-      "title": "混在変更の独立PR分割",
-      "summary": "1つのブランチに混ざった複数関心事の未コミット変更を、レビューしやすい独立PR群へ安全に切り分ける。",
-      "when": "作業が膨らんで1ブランチに複数の変更が混ざってしまったとき",
-      "prompt": "/splitting-into-prs 今の未コミット変更を関心事ごとの独立PRに切り分けて",
-      "tags": [
-        "Git",
-        "PR分割",
-        "ブランチ整理"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "systematic-debugging",
-      "name": "systematic-debugging",
-      "command": "/systematic-debugging",
-      "category": "dev",
-      "title": "体系的デバッグ（根本原因特定）",
-      "summary": "場当たり的な修正を避け、再現→仮説→切り分け→根本原因修正の順でバグを確実に潰すスキル。",
-      "when": "原因がはっきりしないバグやテスト失敗、修正が再発した問題に当たったとき",
-      "prompt": "/systematic-debugging このエラーの根本原因を再現と切り分けから特定して",
-      "tags": [
-        "デバッグ",
-        "原因特定",
-        "トラブルシュート"
       ],
       "manualOnly": false
     },
@@ -517,134 +302,6 @@
       "manualOnly": false
     },
     {
-      "id": "enhance-prompt",
-      "name": "enhance-prompt",
-      "command": "/enhance-prompt",
-      "category": "design",
-      "title": "UIプロンプト強化（Enhance Prompt）",
-      "summary": "ざっくりした UI アイデアを、UI/UX 用語とデザインシステム文脈を補った高精度プロンプトへ変換。",
-      "when": "あいまいな画面イメージをデザイン生成向けの具体的な指示文に磨きたいとき",
-      "prompt": "/enhance-prompt この画面アイデアをUI生成向けの高精度プロンプトに磨いて",
-      "tags": [
-        "プロンプト",
-        "UI設計",
-        "Stitch"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "material-design-3-ui",
-      "name": "material-design-3-ui",
-      "command": "/material-design-3-ui",
-      "category": "design",
-      "title": "Material Design 3 UI 設計",
-      "summary": "Material Design 3 のトークン・コンポーネント・アクセシビリティ基準に沿ってモダンな UI を設計・実装。",
-      "when": "整った余白・配色・階層を持つ Material Design 3 準拠の画面を作りたいとき",
-      "prompt": "/material-design-3-ui この画面をMaterial Design 3準拠のUIで設計して",
-      "tags": [
-        "MD3",
-        "デザインシステム",
-        "UI"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "react-vite-dashboard",
-      "name": "react-vite-dashboard",
-      "command": "/react-vite-dashboard",
-      "category": "design",
-      "title": "React + Vite ダッシュボード変換",
-      "summary": "Stitch デザインを TanStack Query やアクセシブルなトークン付きの React + Vite ダッシュボードへ変換。",
-      "when": "デザイン案をそのまま実用的な管理画面・ダッシュボード実装に落としたいとき",
-      "prompt": "/react-vite-dashboard このデザインをReact + Viteのダッシュボード実装に変換して",
-      "tags": [
-        "React",
-        "Vite",
-        "ダッシュボード"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "shadcn-ui",
-      "name": "shadcn-ui",
-      "command": "/shadcn-ui",
-      "category": "design",
-      "title": "shadcn/ui コンポーネント実装ガイド",
-      "summary": "shadcn/ui コンポーネントの選定・導入・カスタマイズをベストプラクティスに沿って支援。",
-      "when": "React / Tailwind アプリで shadcn/ui を使った洗練された UI を組みたいとき",
-      "prompt": "/shadcn-ui このUIをshadcn/uiコンポーネントでクリーンに組んで",
-      "tags": [
-        "shadcn/ui",
-        "React",
-        "Tailwind"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "site-md",
-      "name": "site-md",
-      "command": "/site-md",
-      "category": "design",
-      "title": "サイト構成憲法（SITE.md）生成",
-      "summary": "サイト要件からページ構造・導線・方針をまとめたプロジェクト憲法 SITE.md を合成するスキル。",
-      "when": "複数ページ構成のWebサイトを作り始める前に全体設計図を固めたいとき",
-      "prompt": "/site-md この要件からサイト全体の設計憲法SITE.mdを作って",
-      "tags": [
-        "SITE.md",
-        "情報設計",
-        "Web制作"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-code-to-design",
-      "name": "stitch::code-to-design",
-      "command": "/stitch-code-to-design",
-      "category": "design",
-      "title": "既存コード → Stitch デザイン取り込み",
-      "summary": "既存のフロントエンド画面を静的HTML化して Stitch プロジェクトへ取り込み、デザイン編集可能にする。",
-      "when": "実装済みの画面を Stitch に取り込んでリデザインしたいとき",
-      "prompt": "/stitch-code-to-design この既存画面をStitchプロジェクトへ取り込んで",
-      "tags": [
-        "Stitch",
-        "リデザイン",
-        "コード連携"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-extract-design-md",
-      "name": "stitch::extract-design-md",
-      "command": "/stitch-extract-design-md",
-      "category": "design",
-      "title": "既存コードから DESIGN.md 抽出",
-      "summary": "既存のフロントエンドコード（React/Vue/CSS 等）から色・余白・タイポグラフィを解析して DESIGN.md を生成。",
-      "when": "既存アプリのデザインルールを言語化して今後のUI開発に引き継ぎたいとき",
-      "prompt": "/stitch-extract-design-md このフロントエンドコードからDESIGN.mdを抽出して",
-      "tags": [
-        "DESIGN.md",
-        "リバースエンジニアリング",
-        "解析"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-extract-static-html",
-      "name": "stitch::extract-static-html",
-      "command": "/stitch-extract-static-html",
-      "category": "design",
-      "title": "静的1枚HTMLスナップショット抽出",
-      "summary": "ビルド済みアプリや React 画面から CSS・画像をインライン化した単体 HTML を抽出するスキル。",
-      "when": "特定のUI状態を単体HTMLとして共有したり Stitch へアップロードしたいとき",
-      "prompt": "/stitch-extract-static-html この画面をCSS・画像込みの静的HTMLとして書き出して",
-      "tags": [
-        "HTML抽出",
-        "スナップショット",
-        "共有"
-      ],
-      "manualOnly": false
-    },
-    {
       "id": "stitch-generate-design",
       "name": "stitch::generate-design",
       "command": "/stitch-generate-design",
@@ -657,86 +314,6 @@
         "Stitch",
         "画面生成",
         "バリエーション"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-loop",
-      "name": "stitch-loop",
-      "command": "/stitch-loop",
-      "category": "design",
-      "title": "Stitch 自律ビルド・ループ",
-      "summary": "SITE.md / DESIGN.md を軸に、Stitch とコード実装をバトンリレー形式で反復構築するワークフロー。",
-      "when": "複数画面のサイトをデザイン生成と実装を回しながら連続構築したいとき",
-      "prompt": "/stitch-loop SITE.mdに沿って複数画面を反復ビルドして",
-      "tags": [
-        "Stitch",
-        "反復開発",
-        "サイト構築"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-manage-design-system",
-      "name": "stitch::manage-design-system",
-      "command": "/stitch-manage-design-system",
-      "category": "design",
-      "title": "Stitch デザインシステム管理",
-      "summary": "Stitch 上のデザインシステムの作成・更新・画面への一括適用を管理するスキル。",
-      "when": "複数画面の色・フォント・部品ルールを Stitch のデザインシステムで統一したいとき",
-      "prompt": "/stitch-manage-design-system DESIGN.mdからStitchのデザインシステムを作って適用して",
-      "tags": [
-        "Stitch",
-        "デザインシステム",
-        "トークン"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-react-components",
-      "name": "stitch::react-components",
-      "command": "/stitch-react-components",
-      "category": "design",
-      "title": "Stitch → React コンポーネント変換",
-      "summary": "Stitch の画面デザインをモジュール化された Vite / React コンポーネントへ変換・同期するスキル。",
-      "when": "確定した Stitch 画面をきれいな React コンポーネントへ落とし込みたいとき",
-      "prompt": "/stitch-react-components このStitch画面をReactコンポーネントとして書き出して",
-      "tags": [
-        "Stitch",
-        "React",
-        "コンポーネント"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "stitch-upload-to-stitch",
-      "name": "stitch::upload-to-stitch",
-      "command": "/stitch-upload-to-stitch",
-      "category": "design",
-      "title": "ローカル素材の Stitch アップロード",
-      "summary": "画像・モックアップ・抽出HTML・DESIGN.md を容量制限を避けて確実に Stitch へアップロード。",
-      "when": "手元の参考画像やHTMLを Stitch プロジェクトへ安全にアップしたいとき",
-      "prompt": "/stitch-upload-to-stitch この参考画像とHTMLをStitchプロジェクトへアップして",
-      "tags": [
-        "Stitch",
-        "アップロード",
-        "アセット"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "taste-design",
-      "name": "taste-design",
-      "command": "/taste-design",
-      "category": "design",
-      "title": "脱テンプレート・DESIGN.md 生成（Taste Design）",
-      "summary": "安っぽい汎用AIデザインを避け、タイポグラフィ・配色・非対称レイアウト・モーション基準を DESIGN.md に定義。",
-      "when": "プロダクトの視覚品質を一段引き上げる DESIGN.md 憲法を作りたいとき",
-      "prompt": "/taste-design このプロダクト向けに脱テンプレートのDESIGN.mdを作って",
-      "tags": [
-        "DESIGN.md",
-        "審美眼",
-        "タイポグラフィ"
       ],
       "manualOnly": false
     },
@@ -785,166 +362,6 @@
         "Computer Use",
         "GUI",
         "自動化"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "animate",
-      "name": "animate",
-      "command": "/animate",
-      "category": "creative",
-      "title": "静止画→動画生成（プロバイダ自動選択）",
-      "summary": "音声有無・リップシンク要否・品質/コストに応じて複数プロバイダから最適解を選び、静止画を動画化。",
-      "when": "手元のイラストや静止画を自然な動きのショート動画にしたいとき",
-      "prompt": "/animate この静止画に自然な動きを付けた動画を作って",
-      "tags": [
-        "動画生成",
-        "I2V",
-        "モーション"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "compare-styles",
-      "name": "compare-styles",
-      "command": "/compare-styles",
-      "category": "creative",
-      "title": "画風A/B一括比較ジェネレータ",
-      "summary": "同一シードで同じキャラクターを複数画風・複数モデルで一括生成し、並べてA/B比較できるスキル。",
-      "when": "どの画風・LoRAが一番しっくり来るかを同条件で並べて比べたいとき",
-      "prompt": "/compare-styles このキャラを3つの画風で同シード一括生成して比較して",
-      "tags": [
-        "画風比較",
-        "A/Bテスト",
-        "ComfyUI"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "draw",
-      "name": "draw",
-      "command": "/draw",
-      "category": "creative",
-      "title": "お絵描き練習・伴走コンパニオン",
-      "summary": "液タブ等で描いた練習絵を受け取り、同じドリルの過去作と比較して成長点と観察コメントを返す伴走スキル。",
-      "when": "イラスト練習のドリル結果を過去作と比べて客観的なフィードバックをもらいたいとき",
-      "prompt": "/draw today 今日の練習絵を過去作と比べて観察コメントをください",
-      "tags": [
-        "お絵描き",
-        "ドリル",
-        "過去作比較"
-      ],
-      "manualOnly": true
-    },
-    {
-      "id": "find-lora",
-      "name": "find-lora",
-      "command": "/find-lora",
-      "category": "creative",
-      "title": "Civitai LoRA 検索・導入",
-      "summary": "Civitai から目当ての LoRA を検索し、推奨設定の抽出・ダウンロード・登録までを自動化。",
-      "when": "特定の画風や要素を再現する LoRA を探してローカルへ導入したいとき",
-      "prompt": "/find-lora この画風に合うLoRAをCivitaiから探して推奨設定をまとめて",
-      "tags": [
-        "LoRA",
-        "Civitai",
-        "画像生成"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "generate-image",
-      "name": "generate-image",
-      "command": "/generate-image",
-      "category": "creative",
-      "title": "ComfyUI 対話型画像生成",
-      "summary": "ComfyUI API を使い、モデル・LoRA 選定、タグ変換、自動ダウンロードまで対話しながら画像を生成。",
-      "when": "ローカル ComfyUI で狙った画風・構図のイラストや画像を生成したいとき",
-      "prompt": "/generate-image このイメージに合うモデルとプロンプトでComfyUI画像生成して",
-      "tags": [
-        "ComfyUI",
-        "画像生成",
-        "LoRA"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "generate-manga",
-      "name": "generate-manga",
-      "command": "/generate-manga",
-      "category": "creative",
-      "title": "縦スクロール4コマ漫画ジェネレータ",
-      "summary": "キャラとムードを選び、ストーリー設計→画像生成→縦スクロール配置・吹き出し・擬音まで一気通貫で制作。",
-      "when": "アイデアから縦読み4コマ漫画をサクッと形にしたいとき",
-      "prompt": "/generate-manga このネタで縦スクロールの4コマ漫画を構成から作って",
-      "tags": [
-        "4コマ漫画",
-        "ストーリー",
-        "吹き出し"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "generation-report",
-      "name": "generation-report",
-      "command": "/generation-report",
-      "category": "creative",
-      "title": "画像生成ログ分析レポート",
-      "summary": "ローカルの画像生成ログを集計し、キャラ別内訳・パラメータ傾向・成功率をレポート化するスキル。",
-      "when": "これまでの生成パラメータ傾向や歩留まりを振り返りたいとき",
-      "prompt": "/generation-report 最近の画像生成ログを集計して傾向レポートを出して",
-      "tags": [
-        "ログ分析",
-        "レポート",
-        "ComfyUI"
-      ],
-      "manualOnly": true
-    },
-    {
-      "id": "hatch-pet",
-      "name": "hatch-pet",
-      "command": "/hatch-pet",
-      "category": "creative",
-      "title": "アニメーション・ペットスプライト制作",
-      "summary": "デスクトップ・エージェント向けのアニメ付きペットスプライトシートを生成・検証・プレビュー・パッケージ化。",
-      "when": "動くドット絵・キャラのスプライトシートを規格通りに作りたいとき",
-      "prompt": "/hatch-pet このキャラのアニメーション付きスプライトシートを作って検証して",
-      "tags": [
-        "スプライト",
-        "ドット絵",
-        "アニメーション"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "speak",
-      "name": "speak",
-      "command": "/speak",
-      "category": "creative",
-      "title": "Irodori-TTS 音声読み上げ",
-      "summary": "ローカルの Irodori-TTS サーバーを自動起動し、通常・感情・ささやき・通信機モード等でテキストを読み上げ。",
-      "when": "テキストをローカルTTSで自然な声にして聴きたい・音声化したいとき",
-      "prompt": "/speak このセリフを感情モードで読み上げて",
-      "tags": [
-        "TTS",
-        "音声読み上げ",
-        "ローカルAI"
-      ],
-      "manualOnly": false
-    },
-    {
-      "id": "voice-drama",
-      "name": "voice-drama",
-      "command": "/voice-drama",
-      "category": "creative",
-      "title": "ボイスドラマ台本→一括音声化",
-      "summary": "シチュエーション指定から掛け合い台本を自動生成し、Irodori-TTS API で一括音声化するパイプライン。",
-      "when": "シチュエーションからショートボイスドラマを台本〜音声までまとめて作りたいとき",
-      "prompt": "/voice-drama このシチュエーションでボイスドラマ台本を作って音声化して",
-      "tags": [
-        "ボイスドラマ",
-        "台本生成",
-        "TTS"
       ],
       "manualOnly": false
     }
