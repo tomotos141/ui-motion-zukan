@@ -338,12 +338,23 @@ const DEMOS = {
     ]
   ),
 
-  'structured-output': () => flowScene(
-    [{ img: A.ai, label: 'AI 推論' }, { img: A.mcp, label: 'JSON Schema' }, { img: A.db, label: 'DB / アプリ' }],
-    [
-      { tEnd: 0.42, top: 'Before：自由文章は壊れやすい', bot: '毎回表現が揺れてシステム連携できない', tone: 'bad', activeNodes: [0], orbFrom: 0, orbTo: 1, bounce: true },
-      { tEnd: 1.00, top: 'After：構造化出力（JSON固定）', bot: '決まった型で返しDB・アプリへ自動連携', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'structured-output': () => mockScene(
+    `<div id="soBox" style="font-family:monospace;font-size:10px;line-height:1.55;padding:8px 10px;border-radius:8px;border:1.5px solid #cbd5e1;"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('soBox');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：自由文章 → プログラムで読めない');
+        applyPill(bot, 'bad', '表現が毎回揺れて自動連携でエラーになる');
+        box.style.borderColor = '#ef4444'; box.style.background = '#fef2f2'; box.style.color = '#991b1b';
+        box.innerHTML = '「たぶん重要度は高めです。<br/>担当はIT課でしょうか…」 → ✕ Parse Error';
+      } else {
+        applyPill(top, 'ok', 'OK：構造化出力（JSON Schema 固定）');
+        applyPill(bot, 'ok', '決まった型で返しアプリ・DBへ安全に自動連携');
+        box.style.borderColor = '#10b981'; box.style.background = '#ecfdf5'; box.style.color = '#065f46';
+        box.innerHTML = '{ "priority": "high",<br/>  "owner": "IT", "ok": true } ✓';
+      }
+    }
   ),
 
   'hallucination-grounding': () => flowScene(
@@ -355,45 +366,132 @@ const DEMOS = {
   ),
 
   // ===== Git / GitHub (6) =====
-  'git-branch-pr': () => flowScene(
-    [{ img: A.laptop, label: 'feat ブランチ' }, { img: A.git, label: 'PR & レビュー' }, { img: A.server, label: 'main 本番' }],
-    [
-      { tEnd: 0.35, top: 'Step 1 / 3  別ブランチで作業', bot: '本番 main を直接いじらず安全に開発', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 0.68, top: 'Step 2 / 3  PRでテスト＆レビュー', bot: '第三者の目と自動テストでミスを防ぐ', tone: 'warn', activeNodes: [1], orbFrom: 1, orbTo: 2, bounce: true },
-      { tEnd: 1.00, top: 'Step 3 / 3  承認後に安全合流', bot: '確認済みの変更だけ main へマージ', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-    ]
+  'git-branch-pr': () => mockScene(
+    `<svg width="260" height="86" viewBox="0 0 260 86" style="display:block;margin:0 auto;">
+       <line x1="16" y1="64" x2="244" y2="64" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+       <path id="gbBr" d="M 52 64 C 72 64, 76 24, 98 24 L 166 24 C 188 24, 192 64, 212 64" fill="none" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+       <circle cx="32" cy="64" r="6" fill="#64748b"/>
+       <circle cx="52" cy="64" r="6" fill="#64748b"/>
+       <circle id="gbC1" cx="114" cy="24" r="6" fill="#0ea5e9" opacity="0"/>
+       <circle id="gbC2" cx="152" cy="24" r="6" fill="#0ea5e9" opacity="0"/>
+       <circle id="gbM" cx="212" cy="64" r="8" fill="#10b981" opacity="0"/>
+       <text x="16" y="82" fill="#64748b" font-size="9.5" font-weight="800">main（本番）</text>
+       <text x="94" y="13" fill="#0369a1" font-size="9.5" font-weight="900">feat ブランチ → PR</text>
+     </svg>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.05, 0.85);
+      document.getElementById('gbBr').setAttribute('stroke-dashoffset', (220 * (1 - p)).toFixed(1));
+      document.getElementById('gbC1').setAttribute('opacity', t > 0.3 ? '1' : '0');
+      document.getElementById('gbC2').setAttribute('opacity', t > 0.5 ? '1' : '0');
+      document.getElementById('gbM').setAttribute('opacity', t > 0.78 ? '1' : '0');
+      if (t < 0.45) {
+        applyPill(top, 'info', '① main から作業ブランチを分岐');
+        applyPill(bot, 'muted', '本番を汚さず安全に新機能を作る');
+      } else if (t < 0.78) {
+        applyPill(top, 'warn', '② PR作成 → レビュー＆自動テスト');
+        applyPill(bot, 'warn', '問題がないか合流前に確認する');
+      } else {
+        applyPill(top, 'ok', '③ 承認後に main へ安全マージ！');
+        applyPill(bot, 'ok', '確認済みの変更だけが本番へ入る');
+      }
+    }
   ),
 
-  'git-worktree': () => flowScene(
-    [{ img: A.laptop, label: '作業フォルダ A' }, { img: A.git, label: '共有 .git' }, { img: A.ai, label: '作業フォルダ B' }],
-    [
-      { tEnd: 0.48, top: '別フォルダで同時並列作業', bot: '同じリポジトリでもファイルが衝突しない', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: 'AIと人の作業を完全隔離', bot: 'ブランチ切替なしで複数タスクを並列実行', tone: 'ok', activeNodes: [2, 1], orbFrom: 2, orbTo: 1 },
-    ]
+  'git-worktree': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:8px;">
+       <div style="display:flex;gap:8px;">
+         <div id="wtA" style="flex:1;padding:7px;border-radius:8px;background:#f0f9ff;border:1.5px solid #0ea5e9;text-align:center;">
+           <div style="font-size:9.5px;font-weight:900;color:#0369a1;">📁 folder-A</div>
+           <div style="font-size:9px;color:#475569;margin-top:2px;">main（閲覧・本番）</div>
+         </div>
+         <div id="wtB" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+           <div style="font-size:9.5px;font-weight:900;color:#065f46;">📁 folder-B</div>
+           <div style="font-size:9px;color:#475569;margin-top:2px;">feat/ui（AI実装）</div>
+         </div>
+       </div>
+       <div style="padding:4px;border-radius:6px;background:#f1f5f9;border:1px solid #cbd5e1;text-align:center;font-size:9.5px;font-weight:800;color:#475569;">共有 .git（1つのリポジトリ）</div>
+     </div>`,
+    (t, top, bot) => {
+      const a = t < 0.5;
+      document.getElementById('wtA').style.transform = a ? 'translateY(-3px)' : 'none';
+      document.getElementById('wtB').style.transform = !a ? 'translateY(-3px)' : 'none';
+      applyPill(top, 'info', 'Git Worktree（別フォルダで同時並列）');
+      applyPill(bot, 'ok', 'ブランチ切替なしで互いの作業が混ざらない');
+    }
   ),
 
-  'git-squash-merge': () => flowScene(
-    [{ img: A.git, label: '細かい4コミット' }, { img: A.mcp, label: '1本に圧縮' }, { img: A.server, label: '綺麗な main' }],
-    [
-      { tEnd: 0.45, top: 'Before：wip / fix / typo が散乱', bot: '途中の試行錯誤コミットをそのまま入れない', tone: 'warn', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: 'After：Squash Merge で1本化', bot: '機能単位の綺麗な1コミットで合流', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-    ]
+  'git-squash-merge': () => mockScene(
+    `<div style="position:relative;height:84px;display:flex;flex-direction:column;justify-content:space-between;padding:4px 0;">
+       <div style="display:flex;align-items:center;justify-content:center;gap:8px;height:30px;">
+         ${['wip','fix','typo','test'].map((w, i) => `<div id="sq${i}" style="padding:4px 8px;border-radius:999px;background:#e0f2fe;border:1.5px solid #0ea5e9;color:#0369a1;font-size:9.5px;font-weight:900;">${w}</div>`).join('')}
+       </div>
+       <div style="text-align:center;font-size:12px;color:#94a3b8;font-weight:900;">↓</div>
+       <div style="display:flex;justify-content:center;">
+         <div id="sqOut" style="padding:6px 16px;border-radius:999px;background:#dcfce7;border:2px solid #10b981;color:#15803d;font-size:10.5px;font-weight:900;opacity:0.2;">feat: 新機能を追加 (#12)</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.42, 0.62);
+      const shifts = [64, 22, -22, -64];
+      shifts.forEach((dx, i) => {
+        const el = document.getElementById(`sq${i}`);
+        el.style.transform = `translate(${(dx * p).toFixed(1)}px, ${(p * 18).toFixed(1)}px) scale(${(1 - p * 0.65).toFixed(2)})`;
+        el.style.opacity = (1 - p).toFixed(2);
+      });
+      const out = document.getElementById('sqOut');
+      out.style.opacity = lerp(0.2, 1, p).toFixed(2);
+      out.style.transform = `scale(${lerp(0.92, 1.04, p).toFixed(2)})`;
+      applyPill(top, p > 0.5 ? 'ok' : 'info', p > 0.5 ? 'After：1コミットに圧縮して合流！' : 'Before：細かい試行錯誤コミット4つ');
+      applyPill(bot, p > 0.5 ? 'ok' : 'muted', 'main の履歴を機能単位でスッキリ保つ');
+    }
   ),
 
-  'git-conflict': () => flowScene(
-    [{ img: A.laptop, label: '変更 A' }, { img: A.git, label: '同じ行が衝突' }, { img: A.ai, label: '変更 B' }],
-    [
-      { tEnd: 0.48, top: '⚠ マージコンフリクト発生', bot: '同じ行を別々に編集 → 自動マージ停止', tone: 'bad', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 1, bounce: true },
-      { tEnd: 1.00, top: '✓ 意図を確認して統合・解消', bot: '必要な変更を残しテスト再実行で完了', tone: 'ok', activeNodes: [1], orbFrom: 2, orbTo: 1 },
-    ]
+  'git-conflict': () => mockScene(
+    `<div id="cfBox" style="font-family:monospace;font-size:10px;line-height:1.55;padding:8px 10px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('cfBox');
+      const ok = t >= 0.5;
+      if (!ok) {
+        applyPill(top, 'bad', '⚡ コンフリクト：同じ行を2人が別編集');
+        applyPill(bot, 'bad', '自動マージ停止 → 人が正を確認して選ぶ');
+        box.style.borderColor = '#ef4444'; box.style.background = '#fef2f2';
+        box.innerHTML = '<div style="color:#b91c1c;font-weight:900;">&lt;&lt;&lt;&lt; HEAD: price = 110000</div><div style="color:#64748b;">====</div><div style="color:#0369a1;font-weight:900;">&gt;&gt;&gt;&gt; feat: price = 120000</div>';
+      } else {
+        applyPill(top, 'ok', '✓ 意図を確認して1行に統合・解消');
+        applyPill(bot, 'ok', '解消後にテストを再実行してコミット');
+        box.style.borderColor = '#10b981'; box.style.background = '#ecfdf5';
+        box.innerHTML = '<div style="color:#065f46;font-weight:900;">price = 110000  // 正しい値に統一 ✓</div><div style="color:#047857;margin-top:4px;">✓ テスト PASS → マージ再開</div>';
+      }
+    }
   ),
 
-  'git-revert-reset': () => flowScene(
-    [{ img: A.git, label: '誤コミット B' }, { img: A.shield, label: 'git revert' }, { img: A.server, label: '履歴を保全' }],
-    [
-      { tEnd: 0.45, top: '⚠ reset --hard は履歴ごと消去', bot: '共有ブランチで使うと他人の作業も壊れる', tone: 'bad', activeNodes: [0], orbFrom: 0, orbTo: 1, bounce: true },
-      { tEnd: 1.00, top: '✓ git revert で安全に打ち消し', bot: '履歴を残したまま逆パッチCを足して戻す', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'git-revert-reset': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:10px;padding:2px 0;">
+       <div id="rr1" style="padding:7px 10px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;margin-bottom:4px;">✓ git revert（安全・共有ブランチOK）</div>
+         <div style="display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:900;">
+           <span style="padding:2px 8px;border-radius:999px;background:#cbd5e1;">A</span>→
+           <span style="padding:2px 8px;border-radius:999px;background:#fecaca;color:#b91c1c;">B(誤)</span>→
+           <span id="rrC" style="padding:2px 8px;border-radius:999px;background:#10b981;color:#ffffff;opacity:0;">C(打消し)</span>
+         </div>
+       </div>
+       <div id="rr2" style="padding:7px 10px;border-radius:8px;background:#fef2f2;border:1.5px solid #fca5a5;">
+         <div style="font-size:9.5px;font-weight:900;color:#991b1b;margin-bottom:4px;">⚠ git reset --hard（履歴ごと消去）</div>
+         <div style="display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:900;">
+           <span style="padding:2px 8px;border-radius:999px;background:#cbd5e1;">A</span>→
+           <span id="rrB" style="padding:2px 8px;border-radius:999px;background:#ef4444;color:#ffffff;">B(消滅)</span>
+         </div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.35, 0.58);
+      document.getElementById('rrC').style.opacity = p.toFixed(2);
+      const rb = document.getElementById('rrB');
+      rb.style.opacity = (1 - p * 0.85).toFixed(2);
+      rb.style.textDecoration = p > 0.5 ? 'line-through' : 'none';
+      applyPill(top, t < 0.5 ? 'ok' : 'bad', t < 0.5 ? 'Revert：履歴を残してCで打ち消す' : 'Reset：履歴Bごと消す（共有では危険）');
+      applyPill(bot, 'ok', '共有ブランチで迷ったら必ず git revert');
+    }
   ),
 
   'git-ci-actions': () => flowScene(
@@ -456,12 +554,30 @@ const DEMOS = {
   ),
 
   // ===== DB / SQL (6) =====
-  'db-pk-fk': () => flowScene(
-    [{ img: A.db, label: 'users (PK: 101)' }, { img: A.mcp, label: '外部キー結合' }, { img: A.docs, label: 'orders (FK: 101)' }],
-    [
-      { tEnd: 0.48, top: 'PK：1行を絶対一意に決める背番号', bot: '同じIDの重複を防いで正確に特定', tone: 'info', activeNodes: [0], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: 'FK：別テーブルのPKへ安全に紐づけ', bot: '存在しないIDへの参照エラーをDBが防ぐ', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'db-pk-fk': () => mockScene(
+    `<div style="position:relative;display:flex;justify-content:space-between;gap:18px;padding:2px 0;">
+       <div style="flex:1;border:1.5px solid #cbd5e1;border-radius:8px;overflow:hidden;font-size:9.5px;">
+         <div style="background:#e0f2fe;color:#0369a1;padding:4px 6px;font-weight:900;">users（主キー PK）</div>
+         <div id="pk1" style="padding:5px 6px;border-top:1px solid #e2e8f0;font-weight:800;">🔑 101 | 佐藤</div>
+         <div style="padding:5px 6px;border-top:1px solid #e2e8f0;color:#94a3b8;">🔑 102 | 鈴木</div>
+       </div>
+       <div style="flex:1.1;border:1.5px solid #cbd5e1;border-radius:8px;overflow:hidden;font-size:9.5px;">
+         <div style="background:#dcfce7;color:#15803d;padding:4px 6px;font-weight:900;">orders（外部キー FK）</div>
+         <div id="fk1" style="padding:5px 6px;border-top:1px solid #e2e8f0;font-weight:800;">#A1 → user: 101</div>
+         <div style="padding:5px 6px;border-top:1px solid #e2e8f0;color:#94a3b8;">#A2 → user: 102</div>
+       </div>
+       <svg width="260" height="72" viewBox="0 0 260 72" style="position:absolute;inset:0;pointer-events:none;">
+         <path id="pkLine" d="M 116 34 C 126 34, 126 34, 136 34" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" opacity="0"/>
+       </svg>
+     </div>`,
+    (t, top, bot) => {
+      const on = t >= 0.4;
+      document.getElementById('pk1').style.background = on ? '#e0f2fe' : '#ffffff';
+      document.getElementById('fk1').style.background = on ? '#dcfce7' : '#ffffff';
+      document.getElementById('pkLine').setAttribute('opacity', on ? '1' : '0');
+      applyPill(top, on ? 'ok' : 'info', on ? '同じ ID: 101 同士を外部キーで紐づけ' : 'PK＝背番号／FK＝参照する紐');
+      applyPill(bot, on ? 'ok' : 'muted', '存在しないIDへの誤参照をDBが防ぐ');
+    }
   ),
 
   'db-join': () => mockScene(
@@ -512,28 +628,104 @@ const DEMOS = {
     }
   ),
 
-  'db-n-plus-1': () => flowScene(
-    [{ img: A.laptop, label: 'アプリ' }, { img: A.db, label: 'データベース' }],
-    [
-      { tEnd: 0.48, top: 'NG：N+1（ループで101回往復）', bot: '1件ずつSQLを投げて表示が極端に遅くなる', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
-      { tEnd: 1.00, top: 'OK：IN句 / JOIN で1回まとめ取得', bot: '通信回数を1〜2回に減らして爆速化', tone: 'ok', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-    ]
+  'db-n-plus-1': () => mockScene(
+    `<div style="position:relative;height:86px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;">
+       <img src="${A.laptop}" style="width:52px;height:52px;object-fit:contain;mix-blend-mode:multiply;" />
+       <div id="npMid" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 8px;"></div>
+       <img src="${A.db}" style="width:52px;height:52px;object-fit:contain;mix-blend-mode:multiply;" />
+     </div>`,
+    (t, top, bot) => {
+      const mid = document.getElementById('npMid');
+      if (t < 0.5) {
+        const cnt = Math.min(5, Math.floor((t / 0.5) * 6) + 1);
+        applyPill(top, 'bad', 'NG：ループでSQLを101回連射（N+1）');
+        applyPill(bot, 'bad', '件数が増えるほど表示が激重になる典型事故');
+        mid.innerHTML = Array.from({ length: cnt }, (_, i) =>
+          `<div style="width:100%;height:7px;border-radius:999px;background:#ef4444;opacity:${(0.4 + i * 0.14).toFixed(2)};"></div>`
+        ).join('') + `<div style="font-size:9px;font-weight:900;color:#b91c1c;">SELECT × ${cnt * 20}回…</div>`;
+      } else {
+        applyPill(top, 'ok', 'OK：IN句 / JOIN で1回まとめ取得');
+        applyPill(bot, 'ok', '通信を1〜2本に束ねて一気に爆速化！');
+        mid.innerHTML = `<div style="width:100%;height:18px;border-radius:999px;background:#10b981;color:#ffffff;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">WHERE id IN (1..100) →</div>`;
+      }
+    }
   ),
 
-  'db-transaction': () => flowScene(
-    [{ img: A.db, label: '① 在庫 -1' }, { img: A.shield, label: 'Transaction' }, { img: A.docs, label: '② 注文確定' }],
-    [
-      { tEnd: 0.48, top: '途中エラー → ROLLBACK（全取消）', bot: '中途半端な更新を防ぎ元の状態へ戻す', tone: 'bad', activeNodes: [0, 1], orbFrom: 1, orbTo: 0 },
-      { tEnd: 1.00, top: '両方成功 → COMMIT（一括確定）', bot: '1セットすべて成功した時だけ反映', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'db-transaction': () => mockScene(
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
+       <div id="txA" style="flex:1;padding:8px;border-radius:10px;background:#f8fafc;border:2px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:800;color:#64748b;">口座 A</div>
+         <div id="txAv" style="font-size:15px;font-weight:900;color:#0f172a;margin-top:2px;">¥10,000</div>
+         <div id="txAd" style="font-size:9px;font-weight:800;height:13px;"></div>
+       </div>
+       <div id="txMid" style="font-size:16px;font-weight:900;color:#0ea5e9;">→</div>
+       <div id="txB" style="flex:1;padding:8px;border-radius:10px;background:#f8fafc;border:2px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:800;color:#64748b;">口座 B</div>
+         <div id="txBv" style="font-size:15px;font-weight:900;color:#0f172a;margin-top:2px;">¥5,000</div>
+         <div id="txBd" style="font-size:9px;font-weight:800;height:13px;"></div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const a = document.getElementById('txA'), av = document.getElementById('txAv'), ad = document.getElementById('txAd');
+      const b = document.getElementById('txB'), bv = document.getElementById('txBv'), bd = document.getElementById('txBd');
+      const mid = document.getElementById('txMid');
+      if (t < 0.22) {
+        applyPill(top, 'info', '① 出金OK → 入金処理中…');
+        applyPill(bot, 'muted', '口座Aから ¥3,000 引いて口座Bへ送金');
+        a.style.borderColor = '#0ea5e9'; b.style.borderColor = '#cbd5e1';
+        av.textContent = '¥7,000'; ad.textContent = '-¥3,000'; ad.style.color = '#0369a1';
+        bv.textContent = '¥5,000'; bd.textContent = '処理中…'; bd.style.color = '#64748b';
+        mid.textContent = '→'; mid.style.color = '#0ea5e9';
+      } else if (t < 0.48) {
+        applyPill(top, 'bad', '✕ 途中エラー → ROLLBACK（全取消）');
+        applyPill(bot, 'bad', '口座Aも自動で ¥10,000 へ巻き戻す！');
+        a.style.borderColor = '#ef4444'; b.style.borderColor = '#ef4444';
+        av.textContent = '¥10,000'; ad.textContent = '↩ 元に戻す'; ad.style.color = '#b91c1c';
+        bv.textContent = '¥5,000'; bd.textContent = '✕ エラー'; bd.style.color = '#b91c1c';
+        mid.textContent = '✕'; mid.style.color = '#ef4444';
+      } else {
+        applyPill(top, 'ok', '✓ 両方成功 → COMMIT（一括確定）');
+        applyPill(bot, 'ok', '両方そろって成功した時だけ残高を確定');
+        a.style.borderColor = '#10b981'; b.style.borderColor = '#10b981';
+        av.textContent = '¥7,000'; ad.textContent = '-¥3,000 ✓'; ad.style.color = '#15803d';
+        bv.textContent = '¥8,000'; bd.textContent = '+¥3,000 ✓'; bd.style.color = '#15803d';
+        mid.textContent = '✓'; mid.style.color = '#10b981';
+      }
+    }
   ),
 
-  'db-migration': () => flowScene(
-    [{ img: A.docs, label: '002_add_col.sql' }, { img: A.shield, label: '安全な追加型' }, { img: A.db, label: '本番 DB' }],
-    [
-      { tEnd: 0.45, top: '履歴ファイルでスキーマを管理', bot: '開発と本番の表構造のズレを防ぐ', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: '列追加は安全・削除は明示承認', bot: '既存データを消さずに本番へ適用', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-    ]
+  'db-migration': () => mockScene(
+    `<div style="font-size:10px;font-weight:800;color:#64748b;margin-bottom:5px;">users テーブル（002_add_role.sql）</div>
+     <div style="display:flex;border:1.5px solid #cbd5e1;border-radius:8px;overflow:hidden;font-size:10.5px;">
+       <div style="width:48px;border-right:1px solid #e2e8f0;">
+         <div style="background:#f1f5f9;padding:5px;font-weight:900;text-align:center;">id</div>
+         <div style="padding:5px;text-align:center;border-top:1px solid #e2e8f0;">1</div>
+         <div style="padding:5px;text-align:center;border-top:1px solid #e2e8f0;">2</div>
+       </div>
+       <div style="flex:1;border-right:1px solid #e2e8f0;">
+         <div style="background:#f1f5f9;padding:5px 8px;font-weight:900;">name</div>
+         <div style="padding:5px 8px;border-top:1px solid #e2e8f0;">佐藤</div>
+         <div style="padding:5px 8px;border-top:1px solid #e2e8f0;">鈴木</div>
+       </div>
+       <div id="mgCol" style="width:0px;overflow:hidden;background:#ecfdf5;opacity:0;">
+         <div style="background:#d1fae5;color:#065f46;padding:5px 8px;font-weight:900;white-space:nowrap;">+ role</div>
+         <div style="padding:5px 8px;border-top:1px solid #a7f3d0;color:#065f46;font-weight:800;white-space:nowrap;">admin</div>
+         <div style="padding:5px 8px;border-top:1px solid #a7f3d0;color:#065f46;font-weight:800;white-space:nowrap;">staff</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.35, 0.56);
+      const col = document.getElementById('mgCol');
+      col.style.width = `${(p * 86).toFixed(1)}px`;
+      col.style.opacity = p.toFixed(2);
+      if (p < 0.5) {
+        applyPill(top, 'info', 'Before：既存の2列テーブル（id / name）');
+        applyPill(bot, 'muted', '履歴SQLで開発と本番のズレなく変更');
+      } else {
+        applyPill(top, 'ok', 'After：新列 role を安全に追加！');
+        applyPill(bot, 'ok', '既存データを消さない追加型マイグレーション');
+      }
+    }
   ),
 
   // ===== Auth / Security / Network (6) =====
