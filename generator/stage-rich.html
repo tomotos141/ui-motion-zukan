@@ -1743,6 +1743,254 @@ const DEMOS = {
       applyPill(bot, 'ok', '「自分のPCでは動くのに…」を仕組みで解消');
     }
   ),
+
+  // ===== AI Extra (+4 -> 12) =====
+  'ai-system-prompt': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div id="spSys" style="padding:6px 9px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;">
+         <div style="font-size:9px;font-weight:900;color:#0369a1;">System Prompt（裏の憲法・毎回固定）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:2px;">役割：歯科IT担当／口調：簡潔／秘密は出力禁止</div>
+       </div>
+       <div id="spUsr" style="padding:6px 9px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;">
+         <div style="font-size:9px;font-weight:900;color:#065f46;">User Prompt（今回の依頼だけ渡す）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:2px;">「この議事録を3行で要約して」</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const sys = t < 0.48;
+      document.getElementById('spSys').style.opacity = sys ? '1' : '0.45';
+      document.getElementById('spUsr').style.opacity = sys ? '0.45' : '1';
+      applyPill(top, sys ? 'info' : 'ok', sys ? '① System：前提・禁止事項を裏で固定' : '② User：今回の頼みごとだけ簡潔に');
+      applyPill(bot, 'ok', '土台と依頼を分けると毎回ブレずに動く');
+    }
+  ),
+
+  'ai-few-shot': () => mockScene(
+    `<div id="fsBox" style="padding:8px 10px;border-radius:8px;border:1.5px solid #cbd5e1;font-size:9.5px;line-height:1.5;"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('fsBox');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'Zero-shot（お手本なし）→ 出力がブレる');
+        applyPill(bot, 'bad', '長文でルールを書いても書式が安定しにくい');
+        box.style.borderColor = '#ef4444'; box.style.background = '#fef2f2'; box.style.color = '#991b1b';
+        box.innerHTML = '指示：「いい感じに分類して」<br/>出力：長文になったり箇条書きになったり毎回バラバラ…';
+      } else {
+        applyPill(top, 'ok', 'Few-shot（お手本2件）→ 型が一発で揃う');
+        applyPill(bot, 'ok', '例を2〜3個見せるのが一番速くて確実');
+        box.style.borderColor = '#10b981'; box.style.background = '#ecfdf5'; box.style.color = '#065f46';
+        box.innerHTML = '例1: 予約変更 → [受付] ／ 例2: 痛み → [診療]<br/><b>出力：[受付]（100%お手本通りの型 ✓）</b>';
+      }
+    }
+  ),
+
+  'ai-reasoning-effort': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="re0" style="flex:1;padding:7px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">⚡ Low（即答）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;">0.8秒・低コスト<br/>要約・単純変換</div>
+       </div>
+       <div id="re1" style="flex:1;padding:7px;border-radius:8px;background:#fef3c7;border:1.5px solid #f59e0b;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#92400e;">🧠 High（熟考）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;">筋道を検証して回答<br/>設計・難バグ調査</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const hi = t >= 0.48;
+      document.getElementById('re0').style.opacity = hi ? '0.35' : '1';
+      document.getElementById('re1').style.opacity = hi ? '1' : '0.35';
+      applyPill(top, hi ? 'warn' : 'info', hi ? 'High：複雑な設計・バグ原因特定に' : 'Low：定型作業を速く安くさばく');
+      applyPill(bot, 'ok', 'タスクの難しさに応じて思考の深さを使い分け');
+    }
+  ),
+
+  'ai-eval-guardrail': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div id="eg0" style="display:flex;justify-content:space-between;padding:5px 9px;border-radius:7px;background:#e0f2fe;border:1.5px solid #0ea5e9;font-size:9.5px;font-weight:900;color:#0369a1;">
+         <span>📊 Eval（テスト10問採点）</span><span id="egSc">96 / 100点 ✓</span>
+       </div>
+       <div id="eg1" style="display:flex;justify-content:space-between;padding:5px 9px;border-radius:7px;background:#fef2f2;border:1.5px solid #ef4444;font-size:9.5px;font-weight:900;color:#991b1b;">
+         <span>🛡 ガードレール（PII検知）</span><span id="egGr">危険出力を自動遮断</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const g = t >= 0.5;
+      document.getElementById('eg0').style.opacity = g ? '0.4' : '1';
+      document.getElementById('eg1').style.opacity = g ? '1' : '0.4';
+      applyPill(top, g ? 'bad' : 'ok', g ? 'ガードレール：個人情報・危険操作を止める' : 'Eval：変更後も品質が落ちていないか採点');
+      applyPill(bot, 'ok', '「勘」ではなく採点＋安全枠で本番運用');
+    }
+  ),
+
+  // ===== Git Extra (+6 -> 12) =====
+  'git-add-commit-push': () => flowScene(
+    [{ img: A.laptop, label: '作業フォルダ' }, { img: A.git, label: 'add → commit' }, { img: A.globe, label: 'GitHub (push)' }],
+    [
+      { tEnd: 0.34, top: '① git add（出荷箱へ詰める）', bot: '保存したい変更ファイルだけをステージへ選ぶ', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.67, top: '② git commit（手元に履歴を封印）', bot: 'まだ自分のPC内だけ。理由メッセージを添えて記録', tone: 'warn', activeNodes: [1], orbFrom: 1, orbTo: 1 },
+      { tEnd: 1.00, top: '③ git push（GitHubへ送信・共有）', bot: 'リモートへ送ってバックアップ＆チーム共有完了', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'git-fetch-pull': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="fp0" style="flex:1;padding:7px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;text-align:center;">
+         <div style="font-size:10px;font-weight:900;color:#0369a1;">git fetch</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;">最新を「確認だけ」<br/>手元の作業は不変</div>
+       </div>
+       <div id="fp1" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:10px;font-weight:900;color:#065f46;">git pull</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;">取得＋一気に合流<br/>すぐ最新を反映</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const pull = t >= 0.5;
+      document.getElementById('fp0').style.opacity = pull ? '0.35' : '1';
+      document.getElementById('fp1').style.opacity = pull ? '1' : '0.35';
+      applyPill(top, pull ? 'ok' : 'info', pull ? 'pull：fetch ＋ merge を一気に実行' : 'fetch：まず安全に差分だけ見に行く');
+      applyPill(bot, 'ok', '作業中はまず fetch、綺麗なら pull --ff-only');
+    }
+  ),
+
+  'git-rebase': () => mockScene(
+    `<svg width="260" height="82" viewBox="0 0 260 82" style="display:block;margin:0 auto;">
+       <line x1="16" y1="54" x2="244" y2="54" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+       <circle cx="42" cy="54" r="5.5" fill="#64748b"/>
+       <circle cx="96" cy="54" r="5.5" fill="#64748b"/>
+       <circle cx="144" cy="54" r="5.5" fill="#0f172a"/>
+       <g id="rbOld">
+         <path d="M 42 54 C 58 54, 62 24, 80 24 L 122 24" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="4 3"/>
+         <circle cx="92" cy="24" r="5.5" fill="#0ea5e9"/>
+         <circle cx="122" cy="24" r="5.5" fill="#0ea5e9"/>
+       </g>
+       <g id="rbNew" opacity="0">
+         <circle cx="192" cy="54" r="6" fill="#10b981"/>
+         <circle cx="228" cy="54" r="6" fill="#10b981"/>
+       </g>
+       <text x="16" y="75" fill="#64748b" font-size="9" font-weight="800">main 最新</text>
+     </svg>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.42, 0.62);
+      document.getElementById('rbOld').setAttribute('opacity', (1 - p * 0.75).toFixed(2));
+      document.getElementById('rbNew').setAttribute('opacity', p.toFixed(2));
+      applyPill(top, p > 0.5 ? 'ok' : 'info', p > 0.5 ? 'Rebase後：最新先端へ付け替えて一直線！' : 'Before：古い位置から枝分かれした状態');
+      applyPill(bot, p > 0.5 ? 'ok' : 'muted', '履歴を一直線に整える（共有済みには使わない）');
+    }
+  ),
+
+  'git-stash': () => mockScene(
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
+       <div id="stWork" style="flex:1;padding:8px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">作業ツリー</div>
+         <div id="stWs" style="font-size:9px;font-weight:800;margin-top:4px;color:#0369a1;">編集途中の変更</div>
+       </div>
+       <div id="stArr" style="font-size:14px;font-weight:900;color:#f59e0b;">→</div>
+       <div id="stBox" style="flex:1;padding:8px;border-radius:8px;background:#f8fafc;border:1.5px dashed #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#92400e;">📦 Stash 棚</div>
+         <div id="stBs" style="font-size:9px;font-weight:800;margin-top:4px;color:#94a3b8;">空</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ws = document.getElementById('stWs'), bs = document.getElementById('stBs');
+      const box = document.getElementById('stBox'), arr = document.getElementById('stArr');
+      if (t < 0.34) {
+        ws.textContent = '編集途中の変更'; bs.textContent = '空'; box.style.borderColor = '#cbd5e1'; arr.textContent = '→';
+        applyPill(top, 'info', '① 途中で急な割り込み修正が発生');
+        applyPill(bot, 'muted', 'まだコミットしたくない変更を一時退避');
+      } else if (t < 0.68) {
+        ws.textContent = '✓ 綺麗（別作業OK）'; bs.textContent = '変更を保管中'; box.style.borderColor = '#f59e0b'; box.style.background = '#fef3c7'; arr.textContent = '←';
+        applyPill(top, 'warn', '② git stash で一時棚へ退避');
+        applyPill(bot, 'warn', '作業ツリーが綺麗になり別ブランチへ切替可能');
+      } else {
+        ws.textContent = '✓ 変更を復元！'; bs.textContent = '空'; box.style.borderColor = '#10b981'; box.style.background = '#f8fafc'; arr.textContent = '✓';
+        applyPill(top, 'ok', '③ git stash pop で元の作業を再開');
+        applyPill(bot, 'ok', '変更を消さずに安全に割り込み対応できる');
+      }
+    }
+  ),
+
+  'git-cherry-pick': () => mockScene(
+    `<svg width="260" height="82" viewBox="0 0 260 82" style="display:block;margin:0 auto;">
+       <line x1="20" y1="24" x2="240" y2="24" stroke="#cbd5e1" stroke-width="3"/>
+       <line x1="20" y1="62" x2="240" y2="62" stroke="#cbd5e1" stroke-width="3"/>
+       <circle cx="70" cy="24" r="6" fill="#94a3b8"/>
+       <circle id="cpSrc" cx="130" cy="24" r="7" fill="#f59e0b"/>
+       <circle cx="190" cy="24" r="6" fill="#94a3b8"/>
+       <circle cx="80" cy="62" r="6" fill="#64748b"/>
+       <circle id="cpDst" cx="150" cy="62" r="7" fill="#10b981" opacity="0.2"/>
+       <path id="cpArc" d="M 130 31 L 148 54" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3" opacity="0"/>
+       <text x="20" y="13" fill="#64748b" font-size="8.5" font-weight="800">feat（未完成含む）</text>
+       <text x="20" y="77" fill="#065f46" font-size="8.5" font-weight="800">main（本番）</text>
+     </svg>`,
+    (t, top, bot) => {
+      const ok = t >= 0.48;
+      document.getElementById('cpArc').setAttribute('opacity', ok ? '1' : '0');
+      document.getElementById('cpDst').setAttribute('opacity', ok ? '1' : '0.2');
+      applyPill(top, ok ? 'ok' : 'warn', ok ? '✓ 必要なバグ修正1粒だけ本番へ摘み取り' : '未完成ブランチに欲しい修正が1粒だけある');
+      applyPill(bot, 'ok', '全体マージせずピンポイントで取り込む技');
+    }
+  ),
+
+  'git-gitignore': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:5px;font-family:monospace;font-size:9.5px;font-weight:800;">
+       <div style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;background:#ecfdf5;color:#065f46;"><span>src/app.js</span><span>✓ Git管理する</span></div>
+       <div id="gi1" style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;background:#fef2f2;color:#991b1b;"><span>.env（秘密鍵）</span><span id="gi1s">除外チェック中…</span></div>
+       <div id="gi2" style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;background:#fef2f2;color:#991b1b;"><span>node_modules/</span><span id="gi2s">除外チェック中…</span></div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.45;
+      document.getElementById('gi1s').textContent = ok ? '🛡 .gitignore で自動除外' : '⚠ 上げたら大事故！';
+      document.getElementById('gi2s').textContent = ok ? '🛡 .gitignore で自動除外' : '⚠ 巨大フォルダで汚染';
+      applyPill(top, ok ? 'ok' : 'bad', ok ? '.gitignore が秘密・生成物を自動で遮断' : 'うっかり git add . してしまう危険');
+      applyPill(bot, 'ok', '秘密鍵と依存フォルダを仕組みでGitから隔離');
+    }
+  ),
+
+  'ai-hooks': () => mockScene(
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;">
+       <div style="flex:1;padding:7px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;font-size:9px;font-weight:900;">AI 操作</div>
+       <div id="ahPre" style="flex:1.1;padding:7px 4px;border-radius:8px;background:#fef3c7;border:1.5px solid #f59e0b;text-align:center;font-size:9px;font-weight:900;color:#92400e;">Pre Hook<br/><span id="ahPs">検査中</span></div>
+       <div id="ahPost" style="flex:1.1;padding:7px 4px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;font-size:9px;font-weight:900;color:#065f46;">Post Hook<br/><span id="ahQs">待機</span></div>
+     </div>`,
+    (t, top, bot) => {
+      const pre = document.getElementById('ahPre'), ps = document.getElementById('ahPs');
+      const post = document.getElementById('ahPost'), qs = document.getElementById('ahQs');
+      if (t < 0.48) {
+        pre.style.borderColor = '#ef4444'; pre.style.background = '#fee2e2'; pre.style.color = '#b91c1c';
+        ps.textContent = '✕ 危険操作を遮断'; post.style.opacity = '0.35'; qs.textContent = '—';
+        applyPill(top, 'bad', 'Pre Hook：実行直前に危険・秘密を自動ブロック');
+        applyPill(bot, 'bad', '文章の注意ではなくシステムで100%止める');
+      } else {
+        pre.style.borderColor = '#10b981'; pre.style.background = '#dcfce7'; pre.style.color = '#15803d';
+        ps.textContent = '✓ 安全通過'; post.style.opacity = '1'; qs.textContent = '⚡ 自動整形・検証';
+        applyPill(top, 'ok', 'Post Hook：編集直後に自動Lint・同期を発火');
+        applyPill(bot, 'ok', 'AIの行動前後に決まった処理を自動で挟める');
+      }
+    }
+  ),
+
+  'git-hooks': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div style="padding:5px 9px;border-radius:7px;background:#f1f5f9;border:1px solid #cbd5e1;font-family:monospace;font-size:9.5px;font-weight:900;color:#334155;">$ git commit -m "update"</div>
+       <div id="ghGate" style="padding:7px 9px;border-radius:8px;border:1.5px solid #cbd5e1;font-size:9.5px;font-weight:900;display:flex;justify-content:space-between;">
+         <span>🚧 pre-commit Hook</span><span id="ghSt">検査中…</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const g = document.getElementById('ghGate'), st = document.getElementById('ghSt');
+      if (t < 0.48) {
+        g.style.background = '#fef2f2'; g.style.borderColor = '#ef4444'; g.style.color = '#991b1b';
+        st.textContent = '✕ 秘密値検知 → commit中止！';
+        applyPill(top, 'bad', 'pre-commit：NGなら手元でコミット自体を止める');
+        applyPill(bot, 'bad', '秘密鍵や壊れたコードが履歴に入る前に遮断');
+      } else {
+        g.style.background = '#ecfdf5'; g.style.borderColor = '#10b981'; g.style.color = '#065f46';
+        st.textContent = '✓ Lint・秘密検査OK → commit完了';
+        applyPill(top, 'ok', '検査パス時だけ安全に commit / push 完了');
+        applyPill(bot, 'ok', 'うっかりミスを人の注意力ではなく関所で防ぐ');
+      }
+    }
+  ),
 };
 
 let currentRender = null;

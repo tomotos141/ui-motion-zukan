@@ -1625,6 +1625,200 @@
         "Cloud Run",
         "再現性"
       ]
+    },
+    {
+      "id": "ai-system-prompt",
+      "category": "ai",
+      "name": "System Prompt と User Prompt",
+      "enName": "System vs User Prompt",
+      "summary": "AIの役割・口調・禁止事項を裏側で固定するのが System Prompt、今回の具体的な依頼を伝えるのが User Prompt。",
+      "whenToUse": "毎回同じ前提や禁止ルールを書き直さず、安定した品質でAIに動いてほしいとき",
+      "prompt": "役割・出力形式・禁止事項は System Prompt に固定し、User Prompt には今回の対象データと依頼だけを渡して",
+      "tags": [
+        "AI",
+        "プロンプト",
+        "System Prompt",
+        "役割定義",
+        "設計"
+      ]
+    },
+    {
+      "id": "ai-few-shot",
+      "category": "ai",
+      "name": "Few-shot（お手本を2〜3個見せる）",
+      "enName": "Few-Shot Prompting",
+      "summary": "細かいルールを長文で説明する（Zero-shot）より、理想の入出力サンプルを2〜3個見せるだけでAIの精度と型が一発で揃う手法。",
+      "whenToUse": "言葉で説明してもAIの出力トーンや書式が微妙にブレるとき",
+      "prompt": "長文ルールを増やす代わりに、理想の入出力サンプルを2件添えた Few-shot プロンプトにして出力形式を揃えて",
+      "tags": [
+        "AI",
+        "プロンプト",
+        "Few-shot",
+        "お手本",
+        "精度向上"
+      ]
+    },
+    {
+      "id": "ai-reasoning-effort",
+      "category": "ai",
+      "name": "Reasoning / Thinking（推論の深さ）",
+      "enName": "Reasoning / Thinking Depth",
+      "summary": "単純作業は即答（高速・低コスト）、複雑な設計やバグ原因の特定は内部で筋道を立てて考える（高推論）と使い分ける考え方。",
+      "whenToUse": "スピードとコストを抑えつつ、難しい判断や設計のときだけ精度を最大化したいとき",
+      "prompt": "単純な検索・変換は軽量モデルで高速処理し、アーキテクチャ設計や複雑バグ調査だけ高推論モードを使って",
+      "tags": [
+        "AI",
+        "推論",
+        "Thinking",
+        "モデル選定",
+        "コスト最適化"
+      ]
+    },
+    {
+      "id": "ai-eval-guardrail",
+      "category": "ai",
+      "name": "Eval（評価）& ガードレール",
+      "enName": "Eval & Guardrails",
+      "summary": "AIの賢さを勘で判断せずテスト問題集（Eval）で採点し、個人情報や危険操作はガードレールで自動的に遮断する運用。",
+      "whenToUse": "プロンプトやモデルを変えたときに品質が落ちていないか確認し、本番事故を防ぎたいとき",
+      "prompt": "代表的な質問10件のEvalテストと、PII・外部送信を遮断するガードレールを組んでから本番公開して",
+      "tags": [
+        "AI",
+        "Eval",
+        "ガードレール",
+        "品質保証",
+        "安全設計"
+      ]
+    },
+    {
+      "id": "git-add-commit-push",
+      "category": "git",
+      "name": "add → commit → push の3段階",
+      "enName": "Stage, Commit & Push",
+      "summary": "変更ファイルを箱に詰める（add）→ 手元に履歴として封印する（commit）→ GitHubへ送る（push）の3ステップ。",
+      "whenToUse": "Gitで変更を保存・共有するときの「今どこまで保存されたか」を把握したいとき",
+      "prompt": "変更差分を確認してから対象ファイルだけを git add し、意図が分かるメッセージで commit → push して",
+      "tags": [
+        "Git",
+        "add",
+        "commit",
+        "push",
+        "基本"
+      ]
+    },
+    {
+      "id": "git-fetch-pull",
+      "category": "git",
+      "name": "fetch と pull の違い",
+      "enName": "git fetch vs git pull",
+      "summary": "GitHubの最新情報を「確認だけ」手元に取ってくるのが fetch、そのまま今の作業ブランチへ合流まで行うのが pull。",
+      "whenToUse": "今の作業を壊さずにリモートの更新を確認したい（fetch）か、すぐ最新を取り込みたい（pull）か選ぶとき",
+      "prompt": "まず git fetch でリモートの差分を確認し、安全なら git pull --ff-only で最新を取り込んで",
+      "tags": [
+        "Git",
+        "fetch",
+        "pull",
+        "同期",
+        "安全運用"
+      ]
+    },
+    {
+      "id": "git-rebase",
+      "category": "git",
+      "name": "rebase と merge の違い",
+      "enName": "git rebase vs merge",
+      "summary": "枝分かれの履歴を残して合流するのが merge、自分の変更を最新の main の先端へ付け替えて一直線にするのが rebase。",
+      "whenToUse": "古いブランチを最新 main に追従させたいとき（共有済みブランチの強制pushには注意）",
+      "prompt": "作業中の個人ブランチを最新の origin/main に追従させるため rebase で整理してからPRを出して",
+      "tags": [
+        "Git",
+        "rebase",
+        "merge",
+        "履歴整理",
+        "ブランチ"
+      ]
+    },
+    {
+      "id": "git-stash",
+      "category": "git",
+      "name": "git stash（作業の一時退避）",
+      "enName": "git stash",
+      "summary": "まだコミットしたくない編集途中の変更を一時棚へしまって作業ツリーを綺麗にし、別作業のあとに pop で戻す機能。",
+      "whenToUse": "開発途中に急な割り込み修正が入り、今の変更を消さずに一時退避したいとき",
+      "prompt": "作業途中の変更は git stash で一時退避して緊急修正を終わらせ、戻ったら stash pop で再開して",
+      "tags": [
+        "Git",
+        "stash",
+        "一時退避",
+        "割り込み対応",
+        "作業ツリー"
+      ]
+    },
+    {
+      "id": "git-cherry-pick",
+      "category": "git",
+      "name": "git cherry-pick（1粒だけ摘み取り）",
+      "enName": "git cherry-pick",
+      "summary": "別ブランチ全体をマージせず、必要なバグ修正などの「特定の1コミットだけ」をピンポイントで今のブランチへ取り込む技。",
+      "whenToUse": "開発中ブランチにある緊急バグ修正1件だけを、他の未完成機能を含めず本番へ入れたいとき",
+      "prompt": "別ブランチの全体はマージせず、該当のバグ修正コミット1件だけを git cherry-pick で取り込んで",
+      "tags": [
+        "Git",
+        "cherry-pick",
+        "ピンポイント",
+        "緊急修正",
+        "コミット"
+      ]
+    },
+    {
+      "id": "git-gitignore",
+      "category": "git",
+      "name": ".gitignore（Git除外リスト）",
+      "enName": ".gitignore",
+      "summary": ".env（秘密鍵）や node_modules（巨大な部品フォルダ）などGitに上げてはいけないファイルを自動除外する設定ファイル。",
+      "whenToUse": "うっかり秘密情報や環境依存ファイルをコミット・pushしてしまう事故を仕組みで防ぎたいとき",
+      "prompt": ".env・秘密鍵・node_modules・一時生成物が二度とGitに入らないよう .gitignore へ追記して確認して",
+      "tags": [
+        "Git",
+        ".gitignore",
+        "秘密保護",
+        "node_modules",
+        "事故防止"
+      ]
+    },
+    {
+      "id": "ai-hooks",
+      "category": "ai",
+      "name": "Hooks（AI実行前後の自動ガード）",
+      "enName": "Agent Hooks (Pre / Post)",
+      "summary": "AIがツールを実行する直前（Pre）や直後（Post）に自動でスクリプトを割り込ませ、危険操作の遮断や自動整形を強制する仕組み。",
+      "whenToUse": "「気をつけてね」と文章で頼む代わりに、秘密漏洩やフォーマット崩れを仕組みで100%防ぎたいとき",
+      "prompt": "プロンプトの注意書きに頼らず、ツール実行前のPreHookで危険コマンドを自動ブロックする仕組みを入れて",
+      "tags": [
+        "AI",
+        "Hooks",
+        "PreToolUse",
+        "PostToolUse",
+        "ガード",
+        "自動化"
+      ]
+    },
+    {
+      "id": "git-hooks",
+      "category": "git",
+      "name": "Git Hooks（commit / push 前の自動関所）",
+      "enName": "Git Hooks (pre-commit / pre-push)",
+      "summary": "git commit や git push の瞬間に自動でチェックを走らせ、秘密鍵の混入・Lint違反・テスト失敗があれば実行を止める関所。",
+      "whenToUse": "うっかり秘密情報や壊れたコードをコミット・pushしてしまうミスを手元で確実に止めたいとき",
+      "prompt": "秘密値スキャンとLintチェックを pre-commit の Git Hook に組み込んで、NGならコミットを止めるようにして",
+      "tags": [
+        "Git",
+        "Hooks",
+        "pre-commit",
+        "pre-push",
+        "秘密検査",
+        "自動化"
+      ]
     }
   ]
 }
