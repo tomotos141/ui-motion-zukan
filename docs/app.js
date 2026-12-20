@@ -104,7 +104,7 @@ function renderTabs() {
 
 function openModal(item) {
   state.activeItem = item;
-  const gifUrl = `./gifs/${item.id}.gif?v=2`;
+  const gifUrl = `./gifs/${item.id}.gif?v=3`;
   els.modalCategory.textContent = categoryLabel(item.category);
   els.modalTitle.textContent = item.name;
   els.modalEn.textContent = item.enName;
@@ -149,7 +149,7 @@ function renderGrid() {
     media.tabIndex = 0;
     media.setAttribute('aria-label', `${item.name} の詳細を開く`);
     media.innerHTML = `
-      <img src="./gifs/${item.id}.gif?v=2" alt="${item.name} の動き" loading="lazy" width="360" height="220" />
+      <img src="./gifs/${item.id}.gif?v=3" alt="${item.name} の動き" loading="lazy" width="360" height="220" />
       <span class="card__zoom-hint">詳細・保存</span>
     `;
     media.addEventListener('click', () => openModal(item));
