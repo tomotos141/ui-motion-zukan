@@ -12,9 +12,8 @@ const itemsPath = path.join(rootDir, 'docs', 'data', 'items.json');
 const gifsDir = path.join(rootDir, 'docs', 'gifs');
 const tmpDir = path.join(rootDir, '.tmp-frames');
 const stageUrl = pathToFileURL(path.join(__dirname, 'stage.html')).href;
-
-const FPS = 15;
-const FRAMES = 36; // 2.4 seconds seamless loop
+const richStageUrl = pathToFileURL(path.join(__dirname, 'stage-rich.html')).href;
+const RICH_CATS = new Set(['ux', 'design', 'marketing', 'ai', 'git', 'cloudflare', 'db', 'security']);
 
 const filterIds = process.argv.slice(2);
 
@@ -41,20 +40,33 @@ async function main() {
     viewport: { width: 360, height: 220 },
     deviceScaleFactor: 1
   });
-  await page.goto(stageUrl, { waitUntil: 'load' });
-
+  let loadedUrl = '';
   let totalBytes = 0;
 
   for (let idx = 0; idx < targets.length; idx++) {
     const item = targets[idx];
+    const isRich = RICH_CATS.has(item.category);
+    const targetUrl = isRich ? richStageUrl : stageUrl;
+    const fps = isRich ? 10 : 15;
+    const frames = isRich ? 60 : 36;
+
+    if (loadedUrl !== targetUrl) {
+      await page.goto(targetUrl, { waitUntil: 'load' });
+      loadedUrl = targetUrl;
+    }
+
     const frameDir = path.join(tmpDir, item.id);
     await fs.rm(frameDir, { recursive: true, force: true });
     await fs.mkdir(frameDir, { recursive: true });
 
     await page.evaluate((id) => window.__initDemo(id), item.id);
+    await page.evaluate(async () => {
+      const imgs = [...document.querySelectorAll('img')];
+      await Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })));
+    });
 
-    for (let f = 0; f < FRAMES; f++) {
-      const t = f / FRAMES;
+    for (let f = 0; f < frames; f++) {
+      const t = f / frames;
       await page.evaluate((p) => window.__setProgress(p), t);
       const outPng = path.join(frameDir, `frame_${String(f).padStart(3, '0')}.png`);
       await page.screenshot({ path: outPng, type: 'png' });
@@ -63,7 +75,7 @@ async function main() {
     const outGif = path.join(gifsDir, `${item.id}.gif`);
     await execFileAsync('ffmpeg', [
       '-y',
-      '-framerate', String(FPS),
+      '-framerate', String(fps),
       '-i', path.join(frameDir, 'frame_%03d.png'),
       '-vf', 'split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle',
       '-loop', '0',

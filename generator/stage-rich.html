@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=360, initial-scale=1" />
+<title>Rich 3D Isometric & State-Diff Stage (6.0s)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 360px;
+    height: 220px;
+    overflow: hidden;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 360px;
+    height: 220px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 1px 1px, #e2e8f0 1px, transparent 0) 0 0 / 16px 16px,
+      linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  }
+  .node {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+  }
+  .node__ring {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  }
+  .node__img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .node__lbl {
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #1e293b;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 1px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .top-pill {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+  .bot-pill {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .orb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #0ea5e9;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25), 0 4px 10px rgba(14, 165, 233, 0.45);
+  }
+  .mock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -52%);
+    width: 288px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  }
+  .mock__bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .mock__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #cbd5e1;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const stage = document.getElementById('stage');
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const seg = (t, a, b) => ease(clamp01((t - a) / (b - a)));
+
+const A = {
+  ai: 'assets/ai-core.jpg',
+  db: 'assets/database.jpg',
+  git: 'assets/git-tree.jpg',
+  cloud: 'assets/cloud-edge.jpg',
+  docs: 'assets/docs-rag.jpg',
+  mcp: 'assets/plug-mcp.jpg',
+  laptop: 'assets/laptop.png',
+  server: 'assets/server.png',
+  shield: 'assets/shield.png',
+  padlock: 'assets/padlock.png',
+  safe: 'assets/safe.png',
+  locker: 'assets/locker.png',
+  globe: 'assets/globe.png',
+  book: 'assets/book.png',
+  bell: 'assets/bell.png',
+};
+
+const PAL = {
+  info: { bg: '#e0f2fe', fg: '#0369a1', bd: '#7dd3fc', orb: '#0ea5e9' },
+  ok:   { bg: '#dcfce7', fg: '#15803d', bd: '#86efac', orb: '#10b981' },
+  warn: { bg: '#fef3c7', fg: '#b45309', bd: '#fcd34d', orb: '#f59e0b' },
+  bad:  { bg: '#fee2e2', fg: '#b91c1c', bd: '#fca5a5', orb: '#ef4444' },
+  muted:{ bg: '#f1f5f9', fg: '#475569', bd: '#cbd5e1', orb: '#64748b' },
+};
+
+function applyPill(el, tone, text) {
+  const p = PAL[tone] || PAL.info;
+  el.textContent = text;
+  el.style.background = p.bg;
+  el.style.color = p.fg;
+  el.style.borderColor = p.bd;
+}
+
+/**
+ * 3D Isometric Flow Scene (2 or 3 nodes + animated glowing orb + static text pills)
+ * steps: [{ tEnd, top, bot, tone, activeNodes:[idx], orbFrom:idx, orbTo:idx, orbTone, blockedAt }]
+ */
+function flowScene(nodes, steps) {
+  const ys = 110;
+  const xs = nodes.length === 2 ? [96, 264] : [64, 180, 296];
+  const lines = nodes.length === 2
+    ? `<line x1="96" y1="${ys}" x2="264" y2="${ys}" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="5 5"/>`
+    : `<line x1="64" y1="${ys}" x2="296" y2="${ys}" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="5 5"/>`;
+
+  stage.innerHTML = `
+    <svg width="360" height="220" viewBox="0 0 360 220" style="position:absolute;inset:0;">${lines}</svg>
+    ${nodes.map((n, i) => `
+      <div class="node" style="left:${xs[i]}px;top:${ys}px;">
+        <div id="nr${i}" class="node__ring"><img class="node__img" src="${n.img}" /></div>
+        <div class="node__lbl">${n.label}</div>
+      </div>`).join('')}
+    <div id="fOrb" class="orb" style="left:${xs[0]}px;top:${ys}px;"></div>
+    <div id="fTop" class="top-pill"></div>
+    <div id="fBot" class="bot-pill"></div>`;
+
+  const rings = nodes.map((_, i) => document.getElementById(`nr${i}`));
+  const orb = document.getElementById('fOrb');
+  const topEl = document.getElementById('fTop');
+  const botEl = document.getElementById('fBot');
+
+  return (t) => {
+    let sIdx = 0;
+    let prevEnd = 0;
+    for (let i = 0; i < steps.length; i++) {
+      if (t <= steps[i].tEnd || i === steps.length - 1) {
+        sIdx = i;
+        break;
+      }
+      prevEnd = steps[i].tEnd;
+    }
+    const st = steps[sIdx];
+    const localT = ease(clamp01((t - prevEnd) / Math.max(0.01, st.tEnd - prevEnd)));
+    const p = PAL[st.tone] || PAL.info;
+
+    applyPill(topEl, st.tone, st.top);
+    applyPill(botEl, st.tone, st.bot);
+
+    rings.forEach((r, i) => {
+      const active = (st.activeNodes || []).includes(i);
+      r.style.borderColor = active ? p.orb : '#e2e8f0';
+      r.style.boxShadow = active
+        ? `0 0 0 4px ${p.bg}, 0 10px 22px rgba(15,23,42,0.10)`
+        : '0 6px 16px rgba(15,23,42,0.05)';
+      r.style.transform = active ? 'scale(1.07)' : 'scale(1)';
+    });
+
+    if (st.orbFrom === undefined) {
+      orb.style.opacity = '0';
+    } else {
+      orb.style.opacity = '1';
+      const x0 = xs[st.orbFrom];
+      const x1 = xs[st.orbTo];
+      const x = st.bounce
+        ? lerp(x0, lerp(x0, x1, 0.72), Math.sin(localT * Math.PI))
+        : lerp(x0, x1, localT);
+      const y = ys - Math.sin(localT * Math.PI) * 16;
+      const oc = (PAL[st.orbTone || st.tone] || PAL.info).orb;
+      orb.style.left = `${x.toFixed(1)}px`;
+      orb.style.top = `${y.toFixed(1)}px`;
+      orb.style.background = oc;
+      orb.style.boxShadow = `0 0 0 3px ${p.bg}, 0 4px 12px ${oc}66`;
+    }
+  };
+}
+
+/**
+ * Light-canvas UI Mock State-Diff Scene (Before -> Smooth Morph -> After)
+ */
+function mockScene(innerHtml, updateFn) {
+  stage.innerHTML = `
+    <div id="mTop" class="top-pill"></div>
+    <div class="mock">
+      <div class="mock__bar"><span class="mock__dot"></span><span class="mock__dot"></span><span class="mock__dot"></span></div>
+      ${innerHtml}
+    </div>
+    <div id="mBot" class="bot-pill"></div>`;
+  const topEl = document.getElementById('mTop');
+  const botEl = document.getElementById('mBot');
+  return (t) => updateFn(t, topEl, botEl);
+}
+
+const DEMOS = {
+  // ===== AI / LLM / Agent (8) =====
+  'rag': () => flowScene(
+    [{ img: A.laptop, label: '質問' }, { img: A.docs, label: '社内資料検索' }, { img: A.ai, label: 'AI回答' }],
+    [
+      { tEnd: 0.35, top: 'Step 1 / 3  質問を受け取る', bot: 'まず社内資料・DBへ関連箇所を探しに行く', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.68, top: 'Step 2 / 3  根拠文書を抽出', bot: '該当する社内ルールだけをAIへ渡す', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+      { tEnd: 1.00, top: 'Step 3 / 3  根拠つきで回答', bot: '推測せず社内資料をもとに正確に回答', tone: 'ok', activeNodes: [2, 0], orbFrom: 2, orbTo: 0 },
+    ]
+  ),
+
+  'mcp': () => flowScene(
+    [{ img: A.ai, label: 'AI 本体' }, { img: A.mcp, label: 'MCP 共通口' }, { img: A.server, label: 'Notion / DB' }],
+    [
+      { tEnd: 0.35, top: 'Step 1 / 3  USB-Cのように接続', bot: 'AIが共通規格MCPへリクエストを送る', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.68, top: 'Step 2 / 3  外部ツールを実行', bot: 'Notion・GitHub・DBを安全に読み書き', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+      { tEnd: 1.00, top: 'Step 3 / 3  結果をAIへ返却', bot: 'コピペ不要でリアルタイム連携完了', tone: 'ok', activeNodes: [2, 0], orbFrom: 2, orbTo: 0 },
+    ]
+  ),
+
+  'agent-loop': () => flowScene(
+    [{ img: A.ai, label: '計画・判断' }, { img: A.laptop, label: 'ツール実行' }, { img: A.shield, label: 'テスト検証' }],
+    [
+      { tEnd: 0.34, top: 'Step 1 / 3  計画して実行', bot: 'チャット単発で終わらずツールを自分で叩く', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.67, top: 'Step 2 / 3  結果を検証', bot: 'エラーが出たら原因を読んで自動で直す', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+      { tEnd: 1.00, top: 'Step 3 / 3  検証OKで完了', bot: 'ゴール条件を満たすまで自律ループ', tone: 'ok', activeNodes: [2, 0], orbFrom: 2, orbTo: 0 },
+    ]
+  ),
+
+  'subagent': () => flowScene(
+    [{ img: A.ai, label: '親AI（指揮）' }, { img: A.docs, label: '子AI（調査）' }, { img: A.shield, label: '子AI（レビュー）' }],
+    [
+      { tEnd: 0.36, top: 'Step 1 / 3  重い作業を委譲', bot: '大量読込や独立レビューを別枠の子AIへ', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.68, top: 'Step 2 / 3  別コンテキストで並列', bot: '親AIの記憶を汚さずに同時進行', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+      { tEnd: 1.00, top: 'Step 3 / 3  要約だけ親へ統合', bot: 'スッキリした結論だけを親が受け取る', tone: 'ok', activeNodes: [2, 0], orbFrom: 2, orbTo: 0 },
+    ]
+  ),
+
+  'context-window': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:12px;">
+       <img src="${A.ai}" style="width:52px;height:52px;object-fit:contain;mix-blend-mode:multiply;" />
+       <div style="flex:1;">
+         <div id="cwLbl" style="font-size:11px;font-weight:800;color:#0f172a;margin-bottom:6px;"></div>
+         <div style="height:18px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+           <div id="cwFill" style="height:100%;width:25%;border-radius:999px;"></div>
+         </div>
+         <div id="cwSub" style="font-size:9.5px;color:#64748b;margin-top:5px;"></div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const lbl = document.getElementById('cwLbl');
+      const fill = document.getElementById('cwFill');
+      const sub = document.getElementById('cwSub');
+      if (t < 0.58) {
+        const pct = 28 + (t / 0.58) * 66;
+        const warn = pct > 76;
+        fill.style.width = `${pct.toFixed(0)}%`;
+        fill.style.background = warn ? '#ef4444' : '#0ea5e9';
+        lbl.textContent = `記憶枠の使用率：${pct.toFixed(0)}%`;
+        sub.textContent = warn ? '⚠ 上限接近：前の前提を忘れやすい状態' : '会話ログ・長文ファイルで枠が埋まる';
+        applyPill(top, warn ? 'bad' : 'info', warn ? '満杯間近（精度低下）' : '記憶枠を消費中');
+        applyPill(bot, warn ? 'bad' : 'muted', warn ? '溢れる前に要約（Compact）や分離が必要' : '一度に覚えていられる上限がある');
+      } else {
+        const p = seg(t, 0.58, 0.72);
+        const pct = lerp(94, 28, p);
+        fill.style.width = `${pct.toFixed(0)}%`;
+        fill.style.background = '#10b981';
+        lbl.textContent = `要約・分離後：${pct.toFixed(0)}%`;
+        sub.textContent = '✓ 要点だけ残してスッキリ回復';
+        applyPill(top, 'ok', '要約（Compact）で回復');
+        applyPill(bot, 'ok', '記憶枠に余裕を戻すと精度が安定する');
+      }
+    }
+  ),
+
+  'skills-rules': () => flowScene(
+    [{ img: A.book, label: 'Rules（憲法）' }, { img: A.ai, label: 'AI 本体' }, { img: A.docs, label: 'Skills（手順書）' }],
+    [
+      { tEnd: 0.45, top: '常時ロード：Rules (AGENTS.md)', bot: '毎回守る禁止事項・口調だけ薄く常駐', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: '必要時ロード：Skills (SKILL.md)', bot: '特定作業の詳しい手順は使う時だけ開く', tone: 'ok', activeNodes: [2, 1], orbFrom: 2, orbTo: 1 },
+    ]
+  ),
+
+  'structured-output': () => flowScene(
+    [{ img: A.ai, label: 'AI 推論' }, { img: A.mcp, label: 'JSON Schema' }, { img: A.db, label: 'DB / アプリ' }],
+    [
+      { tEnd: 0.42, top: 'Before：自由文章は壊れやすい', bot: '毎回表現が揺れてシステム連携できない', tone: 'bad', activeNodes: [0], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: 'After：構造化出力（JSON固定）', bot: '決まった型で返しDB・アプリへ自動連携', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'hallucination-grounding': () => flowScene(
+    [{ img: A.ai, label: 'AI 回答' }, { img: A.docs, label: '一次資料・実測' }, { img: A.shield, label: '裏取り済' }],
+    [
+      { tEnd: 0.44, top: 'NG：ハルシネーション（推測創作）', bot: '根拠を見ずに「たぶん5年」と創作してしまう', tone: 'bad', activeNodes: [0], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: 'OK：グラウンディング（事実裏付け）', bot: '公式HP・実ファイルを確認してから回答', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  // ===== Git / GitHub (6) =====
+  'git-branch-pr': () => flowScene(
+    [{ img: A.laptop, label: 'feat ブランチ' }, { img: A.git, label: 'PR & レビュー' }, { img: A.server, label: 'main 本番' }],
+    [
+      { tEnd: 0.35, top: 'Step 1 / 3  別ブランチで作業', bot: '本番 main を直接いじらず安全に開発', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.68, top: 'Step 2 / 3  PRでテスト＆レビュー', bot: '第三者の目と自動テストでミスを防ぐ', tone: 'warn', activeNodes: [1], orbFrom: 1, orbTo: 2, bounce: true },
+      { tEnd: 1.00, top: 'Step 3 / 3  承認後に安全合流', bot: '確認済みの変更だけ main へマージ', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'git-worktree': () => flowScene(
+    [{ img: A.laptop, label: '作業フォルダ A' }, { img: A.git, label: '共有 .git' }, { img: A.ai, label: '作業フォルダ B' }],
+    [
+      { tEnd: 0.48, top: '別フォルダで同時並列作業', bot: '同じリポジトリでもファイルが衝突しない', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: 'AIと人の作業を完全隔離', bot: 'ブランチ切替なしで複数タスクを並列実行', tone: 'ok', activeNodes: [2, 1], orbFrom: 2, orbTo: 1 },
+    ]
+  ),
+
+  'git-squash-merge': () => flowScene(
+    [{ img: A.git, label: '細かい4コミット' }, { img: A.mcp, label: '1本に圧縮' }, { img: A.server, label: '綺麗な main' }],
+    [
+      { tEnd: 0.45, top: 'Before：wip / fix / typo が散乱', bot: '途中の試行錯誤コミットをそのまま入れない', tone: 'warn', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: 'After：Squash Merge で1本化', bot: '機能単位の綺麗な1コミットで合流', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'git-conflict': () => flowScene(
+    [{ img: A.laptop, label: '変更 A' }, { img: A.git, label: '同じ行が衝突' }, { img: A.ai, label: '変更 B' }],
+    [
+      { tEnd: 0.48, top: '⚠ マージコンフリクト発生', bot: '同じ行を別々に編集 → 自動マージ停止', tone: 'bad', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: '✓ 意図を確認して統合・解消', bot: '必要な変更を残しテスト再実行で完了', tone: 'ok', activeNodes: [1], orbFrom: 2, orbTo: 1 },
+    ]
+  ),
+
+  'git-revert-reset': () => flowScene(
+    [{ img: A.git, label: '誤コミット B' }, { img: A.shield, label: 'git revert' }, { img: A.server, label: '履歴を保全' }],
+    [
+      { tEnd: 0.45, top: '⚠ reset --hard は履歴ごと消去', bot: '共有ブランチで使うと他人の作業も壊れる', tone: 'bad', activeNodes: [0], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: '✓ git revert で安全に打ち消し', bot: '履歴を残したまま逆パッチCを足して戻す', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'git-ci-actions': () => flowScene(
+    [{ img: A.git, label: 'git push / PR' }, { img: A.shield, label: 'CI 自動テスト' }, { img: A.server, label: 'Merge 許可' }],
+    [
+      { tEnd: 0.35, top: 'Step 1 / 3  push を自動検知', bot: 'GitHub Actions が自動で検査を開始', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 0.68, top: 'Step 2 / 3  テスト・Lint 全実行', bot: '壊れたコードはここで止めて本番を守る', tone: 'warn', activeNodes: [1], orbFrom: 1, orbTo: 2, bounce: true },
+      { tEnd: 1.00, top: 'Step 3 / 3  全PASS で安全合流', bot: '手動テスト忘れを仕組みでゼロにする', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  // ===== Cloudflare (6) =====
+  'cf-pages-workers': () => flowScene(
+    [{ img: A.laptop, label: 'ユーザー端末' }, { img: A.cloud, label: '最寄りエッジ' }, { img: A.server, label: 'Workers API' }],
+    [
+      { tEnd: 0.48, top: 'Step 1 / 2  東京エッジへ即到達', bot: '世界中の拠点から近い場所でHTMLを配信', tone: 'warn', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: 'Step 2 / 2  エッジでAPI高速実行', bot: 'サーバー管理なしで低コスト・爆速応答', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'cf-access': () => flowScene(
+    [{ img: A.laptop, label: 'アクセス要求' }, { img: A.shield, label: 'CF Access 門番' }, { img: A.server, label: '管理アプリ' }],
+    [
+      { tEnd: 0.45, top: '未許可アクセスは手前で302遮断', bot: 'アプリ本体に一切触れさせないゼロトラスト', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: '本人確認OKのメンバーだけ通過', bot: 'メールOTP・Google認証後に安全に入室', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'cf-tunnel': () => flowScene(
+    [{ img: A.laptop, label: '外出先端末' }, { img: A.cloud, label: '暗号トンネル' }, { img: A.safe, label: '社内PC（閉鎖）' }],
+    [
+      { tEnd: 0.48, top: '内側から外へ安全な暗号トンネル', bot: 'ルーターの外部ポート開放が一切不要', tone: 'info', activeNodes: [2, 1], orbFrom: 2, orbTo: 1 },
+      { tEnd: 1.00, top: '攻撃面ゼロで外から安全アクセス', bot: 'Cloudflare Accessと組んでさらに堅牢', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'cf-d1-kv-r2': () => flowScene(
+    [{ img: A.db, label: 'D1（SQL表）' }, { img: A.locker, label: 'KV（高速設定）' }, { img: A.safe, label: 'R2（画像・PDF）' }],
+    [
+      { tEnd: 0.34, top: '① D1：検索・集計する表データ', bot: '明細・予約・履歴などSQLで扱うデータ', tone: 'info', activeNodes: [0], orbFrom: 0, orbTo: 0 },
+      { tEnd: 0.67, top: '② KV：フラグ・キャッシュ', bot: '世界中で超高速に読む設定値やスイッチ', tone: 'ok', activeNodes: [1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: '③ R2：画像・PDF・大容量', bot: '転送料無料でファイル保管に最適', tone: 'warn', activeNodes: [2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'cf-cache-headers': () => flowScene(
+    [{ img: A.laptop, label: 'ブラウザ' }, { img: A.cloud, label: 'エッジキャッシュ' }, { img: A.padlock, label: '機密（no-store）' }],
+    [
+      { tEnd: 0.48, top: '公開画像・CSS：キャッシュで爆速', bot: 'エッジに一時記憶して2回目以降は即表示', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: '管理画面・API：no-store で残さない', bot: '端末にもエッジにも記憶させず常に最新・安全', tone: 'bad', activeNodes: [0, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'cf-dns-proxy': () => flowScene(
+    [{ img: A.globe, label: '独自ドメイン' }, { img: A.cloud, label: 'オレンジ雲' }, { img: A.server, label: 'オリジン(IP隠蔽)' }],
+    [
+      { tEnd: 0.48, top: '不正アクセスをオレンジ雲で吸収', bot: 'WAF・DDoS防御をエッジ最前線で実行', tone: 'warn', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: '正規通信だけ裏サーバーへ転送', bot: 'オリジンの実IPを外から完全に見えなくする', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  // ===== DB / SQL (6) =====
+  'db-pk-fk': () => flowScene(
+    [{ img: A.db, label: 'users (PK: 101)' }, { img: A.mcp, label: '外部キー結合' }, { img: A.docs, label: 'orders (FK: 101)' }],
+    [
+      { tEnd: 0.48, top: 'PK：1行を絶対一意に決める背番号', bot: '同じIDの重複を防いで正確に特定', tone: 'info', activeNodes: [0], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: 'FK：別テーブルのPKへ安全に紐づけ', bot: '存在しないIDへの参照エラーをDBが防ぐ', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'db-join': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:12px;">
+       <img src="${A.db}" style="width:48px;height:48px;object-fit:contain;mix-blend-mode:multiply;" />
+       <div id="jnOut" style="flex:1;font-size:11px;line-height:1.7;font-weight:700;"></div>
+     </div>`,
+    (t, top, bot) => {
+      const out = document.getElementById('jnOut');
+      const left = t >= 0.48;
+      if (!left) {
+        applyPill(top, 'info', 'INNER JOIN（一致した行だけ残る）');
+        applyPill(bot, 'muted', '予約がないBさんは一覧から消える');
+        out.innerHTML = '<div style="color:#0f172a;">✓ Aさん：予約あり</div><div style="color:#94a3b8;text-decoration:line-through;">✕ Bさん：予約なし（除外）</div>';
+      } else {
+        applyPill(top, 'ok', 'LEFT JOIN（左の全員を残す）');
+        applyPill(bot, 'ok', '未回答・0件の人も消さずにNULLで残せる');
+        out.innerHTML = '<div style="color:#0f172a;">✓ Aさん：予約あり</div><div style="color:#0369a1;">✓ Bさん：NULL（一覧に残る）</div>';
+      }
+    }
+  ),
+
+  'db-index': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:12px;">
+       <img src="${A.db}" style="width:48px;height:48px;object-fit:contain;mix-blend-mode:multiply;" />
+       <div style="flex:1;">
+         <div id="ixLbl" style="font-size:10.5px;font-weight:800;margin-bottom:6px;"></div>
+         <div style="height:16px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+           <div id="ixBar" style="height:100%;width:0%;border-radius:999px;"></div>
+         </div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const lbl = document.getElementById('ixLbl');
+      const bar = document.getElementById('ixBar');
+      if (t < 0.5) {
+        const p = (t / 0.5) * 100;
+        bar.style.width = `${p.toFixed(0)}%`; bar.style.background = '#ef4444';
+        lbl.textContent = '10万行を端から順番にスキャン中…'; lbl.style.color = '#b91c1c';
+        applyPill(top, 'bad', 'INDEX なし（データ増加で激重）');
+        applyPill(bot, 'bad', 'バイブコーディングで最頻出の遅延原因');
+      } else {
+        bar.style.width = '100%'; bar.style.background = '#10b981';
+        lbl.textContent = '✓ 索引から目的の行へ 2ms で一発到達'; lbl.style.color = '#15803d';
+        applyPill(top, 'ok', 'INDEX あり（巻末索引ジャンプ）');
+        applyPill(bot, 'ok', 'WHERE / JOIN でよく使う列に張る');
+      }
+    }
+  ),
+
+  'db-n-plus-1': () => flowScene(
+    [{ img: A.laptop, label: 'アプリ' }, { img: A.db, label: 'データベース' }],
+    [
+      { tEnd: 0.48, top: 'NG：N+1（ループで101回往復）', bot: '1件ずつSQLを投げて表示が極端に遅くなる', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: 'OK：IN句 / JOIN で1回まとめ取得', bot: '通信回数を1〜2回に減らして爆速化', tone: 'ok', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+    ]
+  ),
+
+  'db-transaction': () => flowScene(
+    [{ img: A.db, label: '① 在庫 -1' }, { img: A.shield, label: 'Transaction' }, { img: A.docs, label: '② 注文確定' }],
+    [
+      { tEnd: 0.48, top: '途中エラー → ROLLBACK（全取消）', bot: '中途半端な更新を防ぎ元の状態へ戻す', tone: 'bad', activeNodes: [0, 1], orbFrom: 1, orbTo: 0 },
+      { tEnd: 1.00, top: '両方成功 → COMMIT（一括確定）', bot: '1セットすべて成功した時だけ反映', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'db-migration': () => flowScene(
+    [{ img: A.docs, label: '002_add_col.sql' }, { img: A.shield, label: '安全な追加型' }, { img: A.db, label: '本番 DB' }],
+    [
+      { tEnd: 0.45, top: '履歴ファイルでスキーマを管理', bot: '開発と本番の表構造のズレを防ぐ', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: '列追加は安全・削除は明示承認', bot: '既存データを消さずに本番へ適用', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  // ===== Auth / Security / Network (6) =====
+  'auth-authn-authz': () => flowScene(
+    [{ img: A.laptop, label: 'ユーザー' }, { img: A.padlock, label: '① 認証(誰？)' }, { img: A.shield, label: '② 認可(権限)' }],
+    [
+      { tEnd: 0.48, top: 'Step 1 / 2  認証 (AuthN)：本人確認', bot: '未ログインは 401 で入り口を閉じる', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: 'Step 2 / 2  認可 (AuthZ)：権限判定', bot: 'ロール外は 403 で遮断（fail-closed）', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'auth-tokens': () => flowScene(
+    [{ img: A.laptop, label: 'アプリ' }, { img: A.safe, label: '更新用の親鍵' }, { img: A.server, label: 'API サーバー' }],
+    [
+      { tEnd: 0.48, top: '普段は短い期限のアクセストークン', bot: '万が一抜かれてもすぐ無効になる通行証', tone: 'info', activeNodes: [0, 2], orbFrom: 0, orbTo: 2 },
+      { tEnd: 1.00, top: '期限切れ時だけリフレッシュで再発行', bot: '大事な更新鍵は金庫（サーバー）に保管', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'auth-oauth': () => flowScene(
+    [{ img: A.laptop, label: '連携アプリ' }, { img: A.shield, label: '最小権限トークン' }, { img: A.globe, label: 'Google 等' }],
+    [
+      { tEnd: 0.45, top: 'NG：パスワードを直接渡すのは危険', bot: '全権限が奪われ後から止めにくい', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: 'OK：OAuth 2.0 で許可証だけ委譲', bot: 'パスワード非共有・必要範囲だけ安全に連携', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'net-https-tls': () => flowScene(
+    [{ img: A.laptop, label: 'ブラウザ' }, { img: A.padlock, label: 'TLS 暗号化' }, { img: A.server, label: 'サーバー' }],
+    [
+      { tEnd: 0.45, top: 'HTTP（平文）：途中で中身が丸見え', bot: '公衆Wi-Fi等でパスワード盗聴の危険', tone: 'bad', activeNodes: [0, 2], orbFrom: 0, orbTo: 2 },
+      { tEnd: 1.00, top: 'HTTPS / TLS：暗号トンネルで保護', bot: '盗み見られても解読不能・改ざん防止', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'net-cors': () => flowScene(
+    [{ img: A.globe, label: '別サイト' }, { img: A.shield, label: 'CORS 検査' }, { img: A.server, label: '自社 API' }],
+    [
+      { tEnd: 0.48, top: '未許可オリジン → ブラウザが遮断', bot: '別サイトからの勝手なAPI悪用を防ぐ', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: '正規オリジンのみ明示許可 → 通過', bot: 'ワイルドカード(*)を避けて安全に運用', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+    ]
+  ),
+
+  'net-rate-limit': () => flowScene(
+    [{ img: A.laptop, label: '大量リクエスト' }, { img: A.shield, label: '上限ゲート' }, { img: A.server, label: 'サーバー保護' }],
+    [
+      { tEnd: 0.48, top: '上限内（1〜5回目）→ 200 OK', bot: '通常の利用者はスムーズに通過', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
+      { tEnd: 1.00, top: '上限超過（6回目）→ 429 で自動遮断', bot: 'サーバーダウンや総当たり攻撃を防ぐ', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
+    ]
+  ),
+
+  // ===== UI/UX Principles (6) — Clean Light Mock State-Diff =====
+  'signifier': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:10px;">
+       <div id="sgBtn" style="padding:9px 22px;border-radius:10px;font-size:13px;font-weight:800;">詳しく見る</div>
+       <div id="sgSub" style="font-size:10px;color:#64748b;"></div>
+     </div>`,
+    (t, top, bot) => {
+      const btn = document.getElementById('sgBtn');
+      const sub = document.getElementById('sgSub');
+      const ok = t >= 0.42;
+      const hover = t >= 0.72 && t < 0.92;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：手がかりなし（押せるか不明）');
+        applyPill(bot, 'muted', 'ただの文字に見えてクリックされない');
+        btn.textContent = '詳しく見る';
+        btn.style.background = 'transparent'; btn.style.color = '#64748b';
+        btn.style.border = '1px solid transparent'; btn.style.boxShadow = 'none'; btn.style.transform = 'scale(1)';
+        sub.textContent = '枠も色も矢印もない状態';
+      } else {
+        applyPill(top, 'ok', hover ? 'OK：ホバー反応でさらに明確' : 'OK：シグニファイアあり');
+        applyPill(bot, 'ok', '色・枠・矢印・影で「押せる」と即わかる');
+        btn.textContent = '詳しく見る  →';
+        btn.style.background = hover ? '#0284c7' : '#0ea5e9'; btn.style.color = '#ffffff';
+        btn.style.border = '1px solid #0284c7';
+        btn.style.boxShadow = hover ? '0 8px 18px rgba(14,165,233,0.38)' : '0 4px 10px rgba(14,165,233,0.24)';
+        btn.style.transform = hover ? 'translateY(-2px) scale(1.04)' : 'scale(1)';
+        sub.textContent = '初見でも迷わずクリックできる手がかり';
+      }
+    }
+  ),
+
+  'affordance': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:8px;">
+       <div id="afRow" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;">
+         <span style="color:#64748b;font-weight:900;">⋮⋮</span>
+         <span style="font-size:11px;font-weight:800;color:#0f172a;">優先タスク A</span>
+         <span style="margin-left:auto;font-size:9.5px;color:#0369a1;font-weight:700;">ドラッグ可</span>
+       </div>
+       <div style="height:8px;border-radius:999px;background:#e2e8f0;position:relative;margin-top:6px;">
+         <div id="afFill" style="height:100%;border-radius:999px;background:#0ea5e9;width:30%;"></div>
+         <div id="afKnob" style="position:absolute;top:50%;left:30%;width:18px;height:18px;border-radius:50%;background:#ffffff;border:3px solid #0ea5e9;box-shadow:0 2px 6px rgba(15,23,42,0.18);transform:translate(-50%,-50%);"></div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const p = Math.sin(t * Math.PI);
+      const row = document.getElementById('afRow');
+      const fill = document.getElementById('afFill');
+      const knob = document.getElementById('afKnob');
+      row.style.transform = `translateY(${(p * 4).toFixed(1)}px)`;
+      row.style.borderColor = p > 0.3 ? '#0ea5e9' : '#cbd5e1';
+      const pct = 22 + p * 60;
+      fill.style.width = `${pct.toFixed(1)}%`;
+      knob.style.left = `${pct.toFixed(1)}%`;
+      applyPill(top, 'info', 'アフォーダンス（形が示す操作性）');
+      applyPill(bot, 'ok', 'ハンドル＝掴める／つまみ＝動かせる');
+    }
+  ),
+
+  'microinteraction': () => mockScene(
+    `<div style="display:flex;align-items:center;justify-content:center;gap:22px;padding:8px 0;">
+       <div id="miTr" style="width:58px;height:32px;border-radius:999px;background:#cbd5e1;padding:3px;">
+         <div id="miTh" style="width:26px;height:26px;border-radius:50%;background:#ffffff;box-shadow:0 2px 5px rgba(15,23,42,0.2);"></div>
+       </div>
+       <div id="miHt" style="width:40px;height:40px;border-radius:50%;background:#f8fafc;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:18px;color:#94a3b8;">♥</div>
+       <div id="miOk" style="padding:4px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;opacity:0;">✓ 保存済</div>
+     </div>`,
+    (t, top, bot) => {
+      const on = t >= 0.42;
+      const p = seg(t, 0.42, 0.56);
+      const bounce = on && p < 1 ? 1 + Math.sin(p * Math.PI) * 0.25 : 1;
+      document.getElementById('miTr').style.background = on ? '#10b981' : '#cbd5e1';
+      document.getElementById('miTh').style.transform = `translateX(${(p * 26).toFixed(1)}px)`;
+      const ht = document.getElementById('miHt');
+      ht.style.color = on ? '#e11d48' : '#94a3b8';
+      ht.style.borderColor = on ? '#fda4af' : '#cbd5e1';
+      ht.style.transform = `scale(${bounce.toFixed(3)})`;
+      document.getElementById('miOk').style.opacity = seg(t, 0.48, 0.6).toFixed(2);
+      applyPill(top, on ? 'ok' : 'info', on ? '即時フィードバックで手応えUP' : '操作前（待機状態）');
+      applyPill(bot, on ? 'ok' : 'muted', '1アクションへの心地よい小さな応答');
+    }
+  ),
+
+  'progressive-disclosure': () => mockScene(
+    `<div>
+       <div style="padding:6px 9px;border-radius:7px;background:#f8fafc;border:1px solid #cbd5e1;font-size:10px;color:#475569;margin-bottom:6px;">必須：お名前・メール</div>
+       <div id="pdBtn" style="font-size:10.5px;font-weight:800;color:#0369a1;margin-bottom:4px;">▸ 詳細設定を開く</div>
+       <div id="pdEx" style="overflow:hidden;height:0px;opacity:0;">
+         <div style="padding:7px 9px;border-radius:7px;background:#f0f9ff;border:1px dashed #7dd3fc;font-size:9.5px;color:#0369a1;line-height:1.5;">・通知タイミング詳細<br/>・権限ロール設定</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const open = seg(t, 0.42, 0.58);
+      document.getElementById('pdBtn').textContent = open > 0.5 ? '▾ 詳細設定を閉じる' : '▸ 詳細設定を開く';
+      const ex = document.getElementById('pdEx');
+      ex.style.height = `${(open * 44).toFixed(1)}px`;
+      ex.style.opacity = open.toFixed(2);
+      applyPill(top, open > 0.5 ? 'ok' : 'info', open > 0.5 ? '必要な人だけ詳細を展開' : '最初は必須項目だけスッキリ');
+      applyPill(bot, 'ok', '段階的開示で画面の圧迫感を減らす');
+    }
+  ),
+
+  'fitts-law': () => mockScene(
+    `<div style="position:relative;height:88px;display:flex;flex-direction:column;justify-content:space-between;">
+       <div style="display:flex;justify-content:flex-end;">
+         <div id="flSm" style="padding:2px 6px;border-radius:4px;background:#e2e8f0;color:#64748b;font-size:9px;font-weight:700;">送信</div>
+       </div>
+       <div id="flBig" style="padding:10px;border-radius:9px;background:#0ea5e9;color:#ffffff;font-size:12px;font-weight:900;text-align:center;">予約を確定する（大きくて近い）</div>
+       <div id="flCur" style="position:absolute;width:14px;height:14px;border-radius:50%;background:#f59e0b;border:2px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.3);"></div>
+     </div>`,
+    (t, top, bot) => {
+      const cur = document.getElementById('flCur');
+      const big = document.getElementById('flBig');
+      if (t < 0.5) {
+        const p = seg(t, 0.05, 0.44);
+        cur.style.left = `${lerp(24, 240, p).toFixed(1)}px`;
+        cur.style.top = `${lerp(64, 4, p).toFixed(1)}px`;
+        big.style.opacity = '0.2';
+        applyPill(top, 'bad', 'NG：小さくて遠い → 押しにくい');
+        applyPill(bot, 'bad', '移動距離が長くタップミスが起きやすい');
+      } else {
+        const p = seg(t, 0.52, 0.72);
+        cur.style.left = `${lerp(90, 128, p).toFixed(1)}px`;
+        cur.style.top = `${lerp(42, 66, p).toFixed(1)}px`;
+        big.style.opacity = '1';
+        applyPill(top, 'ok', 'OK：大きくて近い → 一瞬で押せる');
+        applyPill(bot, 'ok', '主要CTAは大きく・指の近くに配置');
+      }
+    }
+  ),
+
+  'hicks-law': () => mockScene(
+    `<div id="hlBox" style="display:grid;gap:5px;padding:2px 0;"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('hlBox');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：12個バラバラ → 迷って離脱');
+        applyPill(bot, 'bad', '選択肢が多すぎると決断に時間がかかる');
+        box.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        box.innerHTML = Array.from({ length: 12 }, (_, i) =>
+          `<div style="padding:5px 2px;border-radius:5px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:8.5px;text-align:center;color:#475569;">案${i + 1}</div>`
+        ).join('');
+      } else {
+        applyPill(top, 'ok', 'OK：3つに絞る → 迷わず即決');
+        applyPill(bot, 'ok', 'グルーピング＋おすすめ1つで決定が速い');
+        box.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        box.innerHTML = `
+          <div style="padding:12px 4px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:10.5px;font-weight:700;text-align:center;color:#475569;">基本</div>
+          <div style="padding:12px 4px;border-radius:8px;background:#e0f2fe;border:2px solid #0ea5e9;font-size:10.5px;font-weight:900;text-align:center;color:#0369a1;">★ おすすめ</div>
+          <div style="padding:12px 4px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;font-size:10.5px;font-weight:700;text-align:center;color:#475569;">上位</div>`;
+      }
+    }
+  ),
+
+  // ===== Design / Typography (6) =====
+  'proximity': () => mockScene(
+    `<div>
+       <div style="font-size:11px;font-weight:900;color:#0369a1;">見出し A</div>
+       <div id="pxA" style="font-size:10px;color:#475569;">Aの説明テキストが入ります</div>
+       <div id="pxBH" style="font-size:11px;font-weight:900;color:#0369a1;">見出し B</div>
+       <div id="pxB" style="font-size:10px;color:#475569;">Bの説明テキストが入ります</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = seg(t, 0.42, 0.58);
+      document.getElementById('pxA').style.marginTop = `${lerp(10, 2, ok).toFixed(1)}px`;
+      document.getElementById('pxBH').style.marginTop = `${lerp(10, 18, ok).toFixed(1)}px`;
+      document.getElementById('pxB').style.marginTop = `${lerp(10, 2, ok).toFixed(1)}px`;
+      applyPill(top, ok > 0.5 ? 'ok' : 'bad', ok > 0.5 ? 'OK：仲間を近づけ別グループを離す' : 'NG：全部等間隔で構造が曖昧');
+      applyPill(bot, ok > 0.5 ? 'ok' : 'muted', '枠線を増やさず余白の差だけで整理');
+    }
+  ),
+
+  'visual-hierarchy': () => mockScene(
+    `<div>
+       <div id="vh1" style="color:#0f172a;line-height:1.25;">3分で分かる料金ガイド</div>
+       <div id="vh2" style="color:#475569;margin-top:5px;">自費と保険の違いを比較できます</div>
+       <div id="vh3" style="color:#64748b;margin-top:4px;">※ 税込表示・定期メンテ条件あり</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = seg(t, 0.42, 0.58);
+      const h1 = document.getElementById('vh1');
+      const h2 = document.getElementById('vh2');
+      const h3 = document.getElementById('vh3');
+      h1.style.fontSize = `${lerp(12.5, 19, ok).toFixed(1)}px`;
+      h1.style.fontWeight = ok > 0.5 ? '900' : '500';
+      h2.style.fontSize = `${lerp(12.5, 11, ok).toFixed(1)}px`;
+      h3.style.fontSize = `${lerp(12.5, 9, ok).toFixed(1)}px`;
+      applyPill(top, ok > 0.5 ? 'ok' : 'bad', ok > 0.5 ? 'OK：ジャンプ率で主役が一目瞭然' : 'NG：文字サイズが均等でのっぺり');
+      applyPill(bot, ok > 0.5 ? 'ok' : 'muted', '主役→要点→補足の順に視線が流れる');
+    }
+  ),
+
+  'whitespace': () => mockScene(
+    `<div id="wsIn" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+       <div style="font-size:12px;font-weight:900;color:#0f172a;">予防からはじめるケア</div>
+       <div id="wsBd" style="font-size:10px;color:#475569;">余白を広げると視線が休まり、洗練された印象と読みやすさが生まれます。</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = seg(t, 0.42, 0.58);
+      document.getElementById('wsIn').style.padding = `${lerp(4, 15, ok).toFixed(1)}px`;
+      const bd = document.getElementById('wsBd');
+      bd.style.marginTop = `${lerp(2, 8, ok).toFixed(1)}px`;
+      bd.style.lineHeight = `${lerp(1.15, 1.65, ok).toFixed(2)}`;
+      applyPill(top, ok > 0.5 ? 'ok' : 'bad', ok > 0.5 ? 'OK：ゆとりあるホワイトスペース' : 'NG：ぎゅうぎゅう詰め（圧迫感）');
+      applyPill(bot, ok > 0.5 ? 'ok' : 'muted', '余白は「空き」ではなく信頼感の設計');
+    }
+  ),
+
+  'contrast-emphasis': () => mockScene(
+    `<div style="display:flex;justify-content:center;gap:8px;padding:14px 0;">
+       <div id="ce1" style="padding:8px 13px;border-radius:8px;font-size:11px;font-weight:800;">戻る</div>
+       <div id="ce2" style="padding:8px 13px;border-radius:8px;font-size:11px;font-weight:800;">下書き</div>
+       <div id="ce3" style="padding:8px 16px;border-radius:8px;font-size:11px;font-weight:900;">予約する</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.46;
+      const b1 = document.getElementById('ce1');
+      const b2 = document.getElementById('ce2');
+      const b3 = document.getElementById('ce3');
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：全部強調 → 主役が埋もれる');
+        applyPill(bot, 'bad', '全部同じ強さだと押してほしい場所が不明');
+        [b1, b2, b3].forEach((b) => { b.style.background = '#0ea5e9'; b.style.color = '#ffffff'; b.style.border = 'none'; });
+      } else {
+        applyPill(top, 'ok', 'OK：主役1つだけ強調（コントラスト）');
+        applyPill(bot, 'ok', '他を引くことでCTAに視線が一瞬で止まる');
+        [b1, b2].forEach((b) => { b.style.background = '#f1f5f9'; b.style.color = '#64748b'; b.style.border = '1px solid #cbd5e1'; });
+        b3.style.background = '#0f766e'; b3.style.color = '#ffffff'; b3.style.border = 'none';
+      }
+    }
+  ),
+
+  'alignment-grid': () => mockScene(
+    `<div style="position:relative;padding-left:10px;">
+       <div id="agLn" style="position:absolute;left:2px;top:0;bottom:0;width:2px;background:#0ea5e9;opacity:0;"></div>
+       <div id="ag1" style="font-size:12px;font-weight:900;color:#0f172a;">左端の軸をピタッと揃える</div>
+       <div id="ag2" style="font-size:10px;color:#475569;margin-top:6px;">視線が真っ直ぐ降りるだけで</div>
+       <div id="ag3" style="font-size:10px;color:#64748b;margin-top:5px;">整理されたプロ品質の画面になる</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = seg(t, 0.42, 0.58);
+      document.getElementById('agLn').style.opacity = ok.toFixed(2);
+      document.getElementById('ag1').style.transform = `translateX(${lerp(36, 0, ok).toFixed(1)}px)`;
+      document.getElementById('ag2').style.transform = `translateX(${lerp(12, 0, ok).toFixed(1)}px)`;
+      document.getElementById('ag3').style.transform = `translateX(${lerp(48, 0, ok).toFixed(1)}px)`;
+      applyPill(top, ok > 0.5 ? 'ok' : 'bad', ok > 0.5 ? 'OK：左揃えで視線の軸が通る' : 'NG：位置がバラバラで落ち着かない');
+      applyPill(bot, ok > 0.5 ? 'ok' : 'muted', '見えない基準線に揃えるだけで整う');
+    }
+  ),
+
+  'color-ratio': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;">
+       <div id="crBar" style="height:38px;border-radius:9px;overflow:hidden;display:flex;border:1px solid #cbd5e1;"></div>
+       <div id="crSub" style="font-size:10px;color:#475569;text-align:center;font-weight:700;"></div>
+     </div>`,
+    (t, top, bot) => {
+      const bar = document.getElementById('crBar');
+      const sub = document.getElementById('crSub');
+      const ok = t >= 0.46;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：色が多すぎてごちゃごちゃ');
+        applyPill(bot, 'bad', '主張し合う色が多すぎると素人っぽい');
+        bar.innerHTML = ['#ef4444','#f59e0b','#10b981','#3b82f6','#a855f7','#ec4899'].map(c => `<div style="flex:1;background:${c};"></div>`).join('');
+        sub.textContent = '6色がバラバラに主張している状態';
+      } else {
+        applyPill(top, 'ok', 'OK：70 : 25 : 5 の黄金比');
+        applyPill(bot, 'ok', '3色に絞ると統一感と訴求力が両立');
+        bar.innerHTML = `
+          <div style="width:70%;background:#f8fafc;color:#0f172a;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">ベース 70%</div>
+          <div style="width:25%;background:#0f766e;color:#ffffff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">25%</div>
+          <div style="width:5%;background:#f59e0b;"></div>`;
+        sub.textContent = 'ベース70%・メイン25%・アクセント5%（CTA）';
+      }
+    }
+  ),
+
+  // ===== Marketing / LP (6) =====
+  'above-the-fold': () => mockScene(
+    `<div>
+       <div id="fv1" style="font-size:13.5px;font-weight:900;color:#0f172a;">① 誰のどんな悩みを解決？</div>
+       <div id="fv2" style="font-size:10px;color:#475569;margin-top:4px;">② 選ばれる理由・実績 ★4.9</div>
+       <div id="fv3" style="margin-top:8px;display:inline-block;padding:6px 14px;border-radius:8px;background:#0f766e;color:#ffffff;font-size:10.5px;font-weight:900;">③ 無料相談を予約 →</div>
+     </div>`,
+    (t, top, bot) => {
+      document.getElementById('fv1').style.opacity = t >= 0.12 ? '1' : '0.2';
+      document.getElementById('fv2').style.opacity = t >= 0.38 ? '1' : '0.2';
+      const f3 = document.getElementById('fv3');
+      f3.style.opacity = t >= 0.64 ? '1' : '0.2';
+      f3.style.transform = t >= 0.75 && t < 0.92 ? 'scale(1.05)' : 'scale(1)';
+      applyPill(top, 'info', 'ファーストビュー（スクロール前3秒）');
+      applyPill(bot, 'ok', '悩み解決＋証拠＋CTAを1画面に収める');
+    }
+  ),
+
+  'cta-funnel': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+       <div id="fn0" style="width:100%;padding:4px;border-radius:6px;background:#f1f5f9;border:1px solid #cbd5e1;text-align:center;font-size:10px;font-weight:800;">① 認知（悩みへの共感）</div>
+       <div id="fn1" style="width:82%;padding:4px;border-radius:6px;background:#f1f5f9;border:1px solid #cbd5e1;text-align:center;font-size:10px;font-weight:800;">② 比較・納得（違いを理解）</div>
+       <div id="fn2" style="width:62%;padding:6px;border-radius:7px;background:#0f766e;color:#ffffff;text-align:center;font-size:11px;font-weight:900;">③ CTA（予約・申込）</div>
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      [0, 1, 2].forEach((i) => {
+        const el = document.getElementById(`fn${i}`);
+        if (i < 2) {
+          el.style.borderColor = i <= idx ? '#0ea5e9' : '#cbd5e1';
+          el.style.background = i === idx ? '#e0f2fe' : '#f1f5f9';
+        } else {
+          el.style.transform = idx === 2 ? 'scale(1.06)' : 'scale(1)';
+          el.style.opacity = idx === 2 ? '1' : '0.45';
+        }
+      });
+      applyPill(top, idx === 2 ? 'ok' : 'info', 'CTA とファネル導線');
+      applyPill(bot, 'ok', '認知→納得→行動へ迷わず落とす一本道');
+    }
+  ),
+
+  'social-proof': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
+       <div id="spB" style="display:flex;gap:6px;opacity:0.2;">
+         <span style="padding:3px 9px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:900;">★ 4.9（320件）</span>
+         <span style="padding:3px 9px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:800;">実績 5,000+</span>
+       </div>
+       <div id="spQ" style="font-size:10px;color:#475569;opacity:0.2;">「説明が丁寧で安心して選べました！」</div>
+       <div id="spC" style="padding:7px 20px;border-radius:8px;background:#0ea5e9;color:#ffffff;font-size:11px;font-weight:900;">相談を予約する</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.4;
+      document.getElementById('spB').style.opacity = ok ? '1' : '0.15';
+      document.getElementById('spQ').style.opacity = t >= 0.55 ? '1' : '0.15';
+      const cta = document.getElementById('spC');
+      cta.style.background = ok ? '#0f766e' : '#94a3b8';
+      cta.style.transform = t >= 0.68 && t < 0.9 ? 'scale(1.06)' : 'scale(1)';
+      applyPill(top, ok ? 'ok' : 'muted', ok ? '社会的証明で不安を解消' : '証拠なし（本当に大丈夫？）');
+      applyPill(bot, ok ? 'ok' : 'muted', 'CTA直前に口コミ・実績を置くと安心感が上がる');
+    }
+  ),
+
+  'anchoring-price': () => mockScene(
+    `<div style="display:flex;gap:7px;align-items:flex-end;justify-content:center;padding:4px 0;">
+       <div style="flex:1;padding:8px 4px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;color:#64748b;">梅</div>
+         <div style="font-size:12px;font-weight:800;">¥5万</div>
+       </div>
+       <div id="apM" style="flex:1.2;padding:10px 4px;border-radius:9px;background:#e0f2fe;border:2px solid #0ea5e9;text-align:center;">
+         <div style="font-size:8.5px;font-weight:900;color:#b45309;">★ 一番人気</div>
+         <div style="font-size:10px;font-weight:800;color:#0369a1;">竹</div>
+         <div style="font-size:14px;font-weight:900;color:#0369a1;">¥11万</div>
+       </div>
+       <div style="flex:1;padding:8px 4px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;color:#64748b;">松(基準)</div>
+         <div style="font-size:12px;font-weight:800;">¥27万</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const pop = t >= 0.42 && t < 0.88;
+      const mid = document.getElementById('apM');
+      mid.style.transform = pop ? 'translateY(-5px) scale(1.06)' : 'scale(1)';
+      applyPill(top, 'info', 'アンカリング＆松竹梅（3プラン）');
+      applyPill(bot, 'ok', '上位を基準にし真ん中をおすすめすると選びやすい');
+    }
+  ),
+
+  'loss-aversion': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;">
+       <div id="laC" style="padding:3px 11px;border-radius:999px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;font-weight:900;opacity:0.15;">今月限定・残り3枠（所要1分）</div>
+       <div id="laB" style="padding:9px 20px;border-radius:9px;background:#0ea5e9;color:#ffffff;font-size:12px;font-weight:900;">無料カウンセリングを予約</div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.42;
+      document.getElementById('laC').style.opacity = ok ? '1' : '0.15';
+      const btn = document.getElementById('laB');
+      btn.style.background = ok ? '#d97706' : '#0ea5e9';
+      btn.style.transform = t >= 0.62 && t < 0.88 ? 'scale(1.05)' : 'scale(1)';
+      applyPill(top, ok ? 'warn' : 'muted', ok ? '損失回避のマイクロコピー' : '理由がないと後回しにされやすい');
+      applyPill(bot, ok ? 'warn' : 'muted', '「今だけの理由」を誠実に添えて先延ばし防止');
+    }
+  ),
+
+  'aida-pasona': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:4px;">
+       ${[
+         ['P', '問題提起：こんなお悩みありませんか？'],
+         ['A', '共感：放置すると再治療のリスク'],
+         ['S', '解決策：精密治療で長く守る'],
+         ['O', '証拠・特典：実績と保証つき'],
+         ['A', '行動：無料相談を予約 →'],
+       ].map((it, i) => `<div id="ps${i}" style="display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:6px;background:#f8fafc;border:1px solid #cbd5e1;font-size:9.5px;font-weight:700;"><span style="width:16px;height:16px;border-radius:4px;background:#0ea5e9;color:#ffffff;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">${it[0]}</span>${it[1]}</div>`).join('')}
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(4, Math.floor(t * 5));
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`ps${i}`);
+        el.style.opacity = i <= idx ? '1' : '0.32';
+        el.style.borderColor = i === idx ? (i === 4 ? '#10b981' : '#0ea5e9') : '#cbd5e1';
+      }
+      applyPill(top, idx === 4 ? 'ok' : 'info', 'PASONA（納得のストーリー順）');
+      applyPill(bot, 'ok', '売り込み感なく「課題→解決→行動」へ導く');
+    }
+  ),
+};
+
+let currentRender = null;
+window.__initDemo = (id) => {
+  stage.innerHTML = '';
+  const factory = DEMOS[id];
+  if (!factory) throw new Error(`Unknown rich demo id: ${id}`);
+  currentRender = factory();
+  currentRender(0);
+};
+window.__setProgress = (t) => {
+  if (currentRender) currentRender(clamp01(t));
+};
+</script>
+</body>
+</html>
