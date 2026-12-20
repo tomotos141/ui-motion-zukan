@@ -541,10 +541,13 @@ def main() -> int:
     cat_rank = {c["id"]: i for i, c in enumerate(CATEGORIES)}
     items.sort(key=lambda x: (cat_rank.get(x["category"], 99), x["id"]))
 
+    active_cats = {x["category"] for x in items}
+    used_categories = [c for c in CATEGORIES if c["id"] == "all" or c["id"] in active_cats]
+
     payload = {
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "total": len(items),
-        "categories": CATEGORIES,
+        "categories": used_categories,
         "skills": items,
     }
 
