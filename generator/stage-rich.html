@@ -882,12 +882,45 @@ const DEMOS = {
     }
   ),
 
-  'auth-tokens': () => flowScene(
-    [{ img: A.laptop, label: 'アプリ' }, { img: A.safe, label: '更新用の親鍵' }, { img: A.server, label: 'API サーバー' }],
-    [
-      { tEnd: 0.48, top: '普段は短い期限のアクセストークン', bot: '万が一抜かれてもすぐ無効になる通行証', tone: 'info', activeNodes: [0, 2], orbFrom: 0, orbTo: 2 },
-      { tEnd: 1.00, top: '期限切れ時だけリフレッシュで再発行', bot: '大事な更新鍵は金庫（サーバー）に保管', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-    ]
+  'auth-tokens': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:8px;">
+       <div style="padding:6px 9px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;">
+         <div style="display:flex;justify-content:space-between;font-size:9.5px;font-weight:900;">
+           <span style="color:#0369a1;">アクセストークン（短寿命）</span>
+           <span id="tkSt">有効</span>
+         </div>
+         <div style="height:7px;border-radius:999px;background:#e2e8f0;margin-top:4px;overflow:hidden;">
+           <div id="tkBar" style="height:100%;width:100%;background:#0ea5e9;"></div>
+         </div>
+       </div>
+       <div id="tkRef" style="padding:5px 9px;border-radius:8px;background:#fef3c7;border:1.5px solid #f59e0b;font-size:9.5px;font-weight:900;color:#92400e;display:flex;justify-content:space-between;">
+         <span>🔐 リフレッシュトークン（金庫保管）</span>
+         <span id="tkAct">待機中</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const bar = document.getElementById('tkBar'), st = document.getElementById('tkSt');
+      const ref = document.getElementById('tkRef'), act = document.getElementById('tkAct');
+      if (t < 0.48) {
+        const rem = Math.max(0, 1 - (t / 0.45)) * 100;
+        bar.style.width = `${rem.toFixed(0)}%`;
+        bar.style.background = rem < 20 ? '#ef4444' : '#0ea5e9';
+        st.textContent = rem < 5 ? '✕ 期限切れ' : `残り ${Math.ceil(rem / 10)}分`;
+        st.style.color = rem < 20 ? '#b91c1c' : '#0369a1';
+        ref.style.opacity = '0.45'; act.textContent = '待機中';
+        applyPill(top, rem < 20 ? 'bad' : 'info', rem < 20 ? '短い通行証が期限切れ！' : '普段は短寿命トークンだけで通信');
+        applyPill(bot, 'muted', '万が一抜かれても短時間で自動無効化');
+      } else {
+        const p = seg(t, 0.52, 0.72);
+        bar.style.width = `${(p * 100).toFixed(0)}%`;
+        bar.style.background = '#10b981';
+        st.textContent = p > 0.8 ? '✓ 新トークン発行！' : '再発行中…';
+        st.style.color = '#15803d';
+        ref.style.opacity = '1'; act.textContent = '⚡ 再発行を実行';
+        applyPill(top, 'ok', '期限切れ時だけ親鍵で新しい通行証を発行');
+        applyPill(bot, 'ok', '親鍵はサーバー側で厳重保管して安全と快適を両立');
+      }
+    }
   ),
 
   'auth-oauth': () => flowScene(
@@ -898,12 +931,23 @@ const DEMOS = {
     ]
   ),
 
-  'net-https-tls': () => flowScene(
-    [{ img: A.laptop, label: 'ブラウザ' }, { img: A.padlock, label: 'TLS 暗号化' }, { img: A.server, label: 'サーバー' }],
-    [
-      { tEnd: 0.45, top: 'HTTP（平文）：途中で中身が丸見え', bot: '公衆Wi-Fi等でパスワード盗聴の危険', tone: 'bad', activeNodes: [0, 2], orbFrom: 0, orbTo: 2 },
-      { tEnd: 1.00, top: 'HTTPS / TLS：暗号トンネルで保護', bot: '盗み見られても解読不能・改ざん防止', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'net-https-tls': () => mockScene(
+    `<div id="htBox" style="padding:9px 11px;border-radius:9px;border:1.5px solid #cbd5e1;font-family:monospace;font-size:10.5px;text-align:center;line-height:1.55;"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('htBox');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'HTTP（平文）：途中で中身が丸見え');
+        applyPill(bot, 'bad', '公衆Wi-Fi等でパスワードや個人情報が盗聴される');
+        box.style.borderColor = '#ef4444'; box.style.background = '#fef2f2'; box.style.color = '#991b1b';
+        box.innerHTML = '🔓 <b>password=secret123</b><br/><span style="font-size:9px;color:#b91c1c;">✕ 経路上で誰でもそのまま読める</span>';
+      } else {
+        applyPill(top, 'ok', '🔒 HTTPS / TLS（暗号化トンネル）');
+        applyPill(bot, 'ok', '途中で覗かれても解読不能・改ざんも検知');
+        box.style.borderColor = '#10b981'; box.style.background = '#ecfdf5'; box.style.color = '#065f46';
+        box.innerHTML = '🔒 <b>9f#k2!xQ8mP@vL7z...</b><br/><span style="font-size:9px;color:#047857;">✓ 暗号化済み（本人サーバーだけ復号可能）</span>';
+      }
+    }
   ),
 
   'net-cors': () => flowScene(
@@ -1338,6 +1382,365 @@ const DEMOS = {
       }
       applyPill(top, idx === 4 ? 'ok' : 'info', 'PASONA（納得のストーリー順）');
       applyPill(bot, 'ok', '売り込み感なく「課題→解決→行動」へ導く');
+    }
+  ),
+
+  // ===== Ops / API / Reliability (6) =====
+  'ops-webhook-polling': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:8px;">
+       <div id="wp0" style="padding:6px 9px;border-radius:8px;background:#fef2f2;border:1.5px solid #fca5a5;display:flex;justify-content:space-between;align-items:center;">
+         <span style="font-size:9.5px;font-weight:900;color:#991b1b;">ポーリング（定期確認）</span>
+         <span id="wp0t" style="font-size:9px;font-weight:800;color:#b91c1c;">来た？→なし ×12</span>
+       </div>
+       <div id="wp1" style="padding:6px 9px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;display:flex;justify-content:space-between;align-items:center;">
+         <span style="font-size:9.5px;font-weight:900;color:#065f46;">Webhook（即時通知）</span>
+         <span id="wp1t" style="font-size:9px;font-weight:900;color:#047857;">発生した瞬間だけ通知 ⚡</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const wh = t >= 0.48;
+      document.getElementById('wp0').style.opacity = wh ? '0.35' : '1';
+      document.getElementById('wp1').style.opacity = wh ? '1' : '0.35';
+      applyPill(top, wh ? 'ok' : 'bad', wh ? 'Webhook：起きた瞬間だけ1回プッシュ' : 'ポーリング：何度も空振りで聞きに行く');
+      applyPill(bot, wh ? 'ok' : 'muted', '無駄な通信と遅延をなくすイベント駆動');
+    }
+  ),
+
+  'ops-idempotency': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:#ecfdf5;border:1.5px solid #10b981;font-size:9.5px;font-weight:900;color:#065f46;">
+         <span>1回目：req_id=A01</span><span>✓ 実行＆記録</span>
+       </div>
+       <div id="id2" style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:#f1f5f9;border:1.5px solid #cbd5e1;font-size:9.5px;font-weight:900;color:#475569;">
+         <span>2回目：req_id=A01（再送）</span><span id="id2s">待機中…</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const dup = t >= 0.45;
+      const r2 = document.getElementById('id2');
+      const s2 = document.getElementById('id2s');
+      r2.style.background = dup ? '#fef3c7' : '#f1f5f9';
+      r2.style.borderColor = dup ? '#f59e0b' : '#cbd5e1';
+      r2.style.color = dup ? '#92400e' : '#475569';
+      s2.textContent = dup ? '🛡 済IDのためスキップ' : '通信リトライ発生…';
+      applyPill(top, dup ? 'ok' : 'info', dup ? '冪等性OK：2回目は重複せず安全スキップ' : '同じIDの通知が2回届いたとき');
+      applyPill(bot, 'ok', 'リトライしても二重送信・二重登録が起きない');
+    }
+  ),
+
+  'ops-fail-closed': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="fc0" style="flex:1;padding:8px;border-radius:8px;background:#fef2f2;border:1.5px solid #ef4444;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#991b1b;">✕ Fail-open</div>
+         <div style="font-size:8.5px;color:#b91c1c;margin-top:4px;">障害時に開く<br/>→ 情報漏洩リスク</div>
+       </div>
+       <div id="fc1" style="flex:1;padding:8px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">✓ Fail-closed</div>
+         <div style="font-size:8.5px;color:#047857;margin-top:4px;">障害時は403閉鎖<br/>→ 安全側へ倒す</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.45;
+      document.getElementById('fc0').style.opacity = ok ? '0.35' : '1';
+      document.getElementById('fc1').style.opacity = ok ? '1' : '0.35';
+      applyPill(top, ok ? 'ok' : 'bad', ok ? 'OK：名簿障害・設定欠落は必ず閉じる' : 'NG：判定不能なときに通してしまう');
+      applyPill(bot, ok ? 'ok' : 'bad', '認証・送信は「迷ったら止める」が鉄則');
+    }
+  ),
+
+  'ops-retry-backoff': () => mockScene(
+    `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:78px;padding:4px 2px;">
+       <div id="rb0" style="flex:1;padding:6px 4px;border-radius:7px;background:#fee2e2;border:1.5px solid #ef4444;text-align:center;font-size:9px;font-weight:900;color:#b91c1c;">1回目 ✕<br/>1秒待機</div>
+       <div id="rb1" style="flex:1;padding:10px 4px;border-radius:7px;background:#fef3c7;border:1.5px solid #f59e0b;text-align:center;font-size:9px;font-weight:900;color:#92400e;">2回目 ✕<br/>2秒待機</div>
+       <div id="rb2" style="flex:1;padding:14px 4px;border-radius:7px;background:#fef3c7;border:1.5px solid #f59e0b;text-align:center;font-size:9px;font-weight:900;color:#92400e;">3回目 ✕<br/>4秒待機</div>
+       <div id="rb3" style="flex:1;padding:16px 4px;border-radius:7px;background:#dcfce7;border:1.5px solid #10b981;text-align:center;font-size:9px;font-weight:900;color:#15803d;">4回目 ✓<br/>回復！</div>
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      [0, 1, 2, 3].forEach((i) => {
+        const el = document.getElementById(`rb${i}`);
+        el.style.opacity = i <= idx ? '1' : '0.25';
+        el.style.transform = i === idx ? 'translateY(-3px)' : 'none';
+      });
+      applyPill(top, idx === 3 ? 'ok' : 'warn', idx === 3 ? '✓ 間隔を広げて再試行→回復！' : `指数バックオフ：${[1,2,4][idx]}秒待って再試行`);
+      applyPill(bot, idx === 3 ? 'ok' : 'muted', '連打せず相手サーバーを休ませながら復旧');
+    }
+  ),
+
+  'ops-async-queue': () => flowScene(
+    [{ img: A.laptop, label: '画面（即202）' }, { img: A.locker, label: '待機キュー' }, { img: A.server, label: '裏ワーカー' }],
+    [
+      { tEnd: 0.45, top: '① 受付だけ即返し画面を待たせない', bot: '重い処理はキューへ積んで202を即返却', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
+      { tEnd: 1.00, top: '② 裏ワーカーが順番に安定実行', bot: 'タイムアウトや画面フリーズを防ぐ', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
+    ]
+  ),
+
+  'ops-cron-schedule': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:12px;padding:4px 0;">
+       <img src="${A.bell}" style="width:48px;height:48px;object-fit:contain;mix-blend-mode:multiply;" />
+       <div style="flex:1;">
+         <div id="crTm" style="font-size:14px;font-weight:900;color:#0f172a;font-family:monospace;">07:59</div>
+         <div id="crSt" style="font-size:10px;font-weight:800;margin-top:4px;color:#64748b;">毎朝 08:00 の定期トリガー待機中</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const fire = t >= 0.45;
+      document.getElementById('crTm').textContent = fire ? '08:00 ⚡' : '07:59';
+      const st = document.getElementById('crSt');
+      st.textContent = fire ? '✓ 無人で監視・集計・通知を自動実行！' : '定刻（0 8 * * *）まで待機中…';
+      st.style.color = fire ? '#15803d' : '#64748b';
+      applyPill(top, fire ? 'ok' : 'info', fire ? 'Cron 発動（0 8 * * *）' : 'スケジュール待機中');
+      applyPill(bot, 'ok', '毎朝・毎週の定型作業を完全無人化');
+    }
+  ),
+
+  // ===== Web / Browser (6) =====
+  'web-ssr-csr': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="sc0" style="flex:1;padding:7px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">SSR（サーバー生成）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;line-height:1.4;">完成HTMLを即返却<br/>→ 初期表示・SEO◎</div>
+       </div>
+       <div id="sc1" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">CSR（ブラウザ生成）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;line-height:1.4;">JSで画面を組立<br/>→ 管理画面・対話◎</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ssr = t < 0.5;
+      document.getElementById('sc0').style.opacity = ssr ? '1' : '0.35';
+      document.getElementById('sc1').style.opacity = ssr ? '0.35' : '1';
+      applyPill(top, ssr ? 'info' : 'ok', ssr ? 'SSR：公開LP・記事向き（SEO強い）' : 'CSR：ログイン後の業務アプリ向き');
+      applyPill(bot, 'muted', 'HTMLをサーバーで作るかブラウザで作るかの違い');
+    }
+  ),
+
+  'web-storage-trio': () => mockScene(
+    `<div style="display:flex;gap:6px;">
+       <div id="ws0" style="flex:1;padding:6px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">Cookie</div>
+         <div style="font-size:8px;color:#475569;margin-top:3px;">毎回サーバー送信<br/>認証セッション</div>
+       </div>
+       <div id="ws1" style="flex:1;padding:6px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">Local</div>
+         <div style="font-size:8px;color:#475569;margin-top:3px;">端末に永続保存<br/>テーマ設定等</div>
+       </div>
+       <div id="ws2" style="flex:1;padding:6px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#b45309;">Session</div>
+         <div style="font-size:8px;color:#475569;margin-top:3px;">タブ閉じで消滅<br/>一時入力など</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      const cols = ['#0ea5e9', '#10b981', '#f59e0b'];
+      const tones = ['info', 'ok', 'warn'];
+      [0, 1, 2].forEach((i) => {
+        const el = document.getElementById(`ws${i}`);
+        el.style.borderColor = i === idx ? cols[i] : '#cbd5e1';
+        el.style.transform = i === idx ? 'translateY(-3px)' : 'none';
+      });
+      applyPill(top, tones[idx], ['① Cookie：HttpOnlyで認証に安全', '② LocalStorage：次回訪問も残る設定', '③ SessionStorage：タブ限定の一時保存'][idx]);
+      applyPill(bot, 'muted', '秘密トークンをLocalStorageに置かないのが鉄則');
+    }
+  ),
+
+  'web-responsive': () => mockScene(
+    `<div style="display:flex;justify-content:center;">
+       <div id="rpFrame" style="width:240px;padding:6px;border-radius:8px;background:#f8fafc;border:1.5px solid #0ea5e9;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+         <div style="height:26px;border-radius:5px;background:#bae6fd;"></div>
+         <div style="height:26px;border-radius:5px;background:#bae6fd;"></div>
+         <div style="height:26px;border-radius:5px;background:#bae6fd;"></div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const f = document.getElementById('rpFrame');
+      if (t < 0.34) {
+        f.style.width = '248px'; f.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        applyPill(top, 'info', 'PC（1200px+）：3列グリッド');
+      } else if (t < 0.67) {
+        f.style.width = '176px'; f.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        applyPill(top, 'ok', 'iPad（768px）：2列へ自動切替');
+      } else {
+        f.style.width = '106px'; f.style.gridTemplateColumns = '1fr';
+        applyPill(top, 'warn', 'スマホ（390px）：1列で横はみ出しゼロ');
+      }
+      applyPill(bot, 'ok', 'ブレークポイントで全端末に最適化');
+    }
+  ),
+
+  'web-lazy-load': () => mockScene(
+    `<div style="display:flex;gap:8px;align-items:center;">
+       <div style="flex:1;padding:8px;border-radius:8px;background:#dcfce7;border:1.5px solid #10b981;text-align:center;font-size:9.5px;font-weight:900;color:#15803d;">表示中の画像<br/>✓ 即読込</div>
+       <div id="lzOut" style="flex:1;padding:8px;border-radius:8px;background:#f1f5f9;border:1.5px dashed #94a3b8;text-align:center;font-size:9.5px;font-weight:900;color:#64748b;">画面外の画像<br/>待機中…</div>
+     </div>`,
+    (t, top, bot) => {
+      const scrolled = t >= 0.5;
+      const out = document.getElementById('lzOut');
+      out.style.background = scrolled ? '#dcfce7' : '#f1f5f9';
+      out.style.borderStyle = scrolled ? 'solid' : 'dashed';
+      out.style.borderColor = scrolled ? '#10b981' : '#94a3b8';
+      out.style.color = scrolled ? '#15803d' : '#64748b';
+      out.innerHTML = scrolled ? 'スクロール到達<br/>✓ いま読込！' : '画面外の画像<br/>読まずに節約';
+      applyPill(top, scrolled ? 'ok' : 'info', scrolled ? '近づいた瞬間に順次ロード' : '初回は見える範囲だけ読み込む');
+      applyPill(bot, 'ok', 'loading="lazy" で図鑑の初回表示を爆速化');
+    }
+  ),
+
+  'web-cwv': () => mockScene(
+    `<div style="position:relative;height:76px;overflow:hidden;">
+       <div id="cwvAd" style="height:0px;background:#fecaca;border-radius:6px;font-size:9px;font-weight:900;color:#b91c1c;display:flex;align-items:center;justify-content:center;overflow:hidden;">遅れて割り込んだ画像</div>
+       <div style="margin-top:6px;padding:9px;border-radius:8px;background:#0ea5e9;color:#ffffff;font-size:10.5px;font-weight:900;text-align:center;">予約ボタン</div>
+     </div>`,
+    (t, top, bot) => {
+      const ad = document.getElementById('cwvAd');
+      if (t < 0.5) {
+        const jump = t > 0.22;
+        ad.style.height = jump ? '28px' : '0px';
+        applyPill(top, 'bad', jump ? 'NG：ガタッとズレて誤タップ（CLS悪化）' : '画像サイズ未指定で読み込み中…');
+        applyPill(bot, 'bad', '枠を確保しないと押す瞬間にボタンが逃げる');
+      } else {
+        ad.style.height = '28px'; ad.style.background = '#dcfce7'; ad.style.color = '#15803d'; ad.textContent = '✓ aspect-ratio で枠を事前確保';
+        applyPill(top, 'ok', 'OK：枠固定でズレゼロ（CLS = 0）');
+        applyPill(bot, 'ok', 'width/height 指定で快適な体感速度');
+      }
+    }
+  ),
+
+  'web-spa-mpa': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="sm0" style="flex:1;padding:8px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">MPA（複数HTML）</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;">遷移ごとに再読込<br/>権限分離が明確</div>
+       </div>
+       <div id="sm1" style="flex:1;padding:8px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">SPA（単一HTML）</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;">中身だけ高速切替<br/>アプリ風の操作感</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const mpa = t < 0.5;
+      document.getElementById('sm0').style.borderColor = mpa ? '#0ea5e9' : '#cbd5e1';
+      document.getElementById('sm1').style.borderColor = !mpa ? '#10b981' : '#cbd5e1';
+      applyPill(top, mpa ? 'info' : 'ok', mpa ? 'MPA：ポータル・独立画面に最適' : 'SPA：チャット・ダッシュボードに最適');
+      applyPill(bot, 'muted', 'ページ丸ごと切替えるか中身だけ差し替えるか');
+    }
+  ),
+
+  // ===== Dev Environment & Package Security (6) =====
+  'dev-package-lock': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div style="flex:1;padding:7px;border-radius:8px;background:#f8fafc;border:1.5px solid #0ea5e9;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">package.json</div>
+         <div style="font-size:8.5px;font-family:monospace;color:#475569;margin-top:4px;">"lib": "^1.2.0"<br/>（買い物メモ）</div>
+       </div>
+       <div id="plLock" style="flex:1;padding:7px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">package-lock.json</div>
+         <div style="font-size:8.5px;font-family:monospace;color:#047857;margin-top:4px;">"lib": "1.2.4"<br/>🔒 版数を完全固定</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const lock = t >= 0.45;
+      document.getElementById('plLock').style.transform = lock ? 'scale(1.04)' : 'scale(1)';
+      applyPill(top, lock ? 'ok' : 'info', lock ? 'lockfile で全員のPC・本番を完全一致' : 'package.json だけだと版数がズレる');
+      applyPill(bot, 'ok', 'lockfile をGit管理＋本番は npm ci');
+    }
+  ),
+
+  'dev-npm-npx': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="nx0" style="flex:1;padding:8px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;text-align:center;">
+         <div style="font-size:10px;font-weight:900;color:#0369a1;">npm install</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;">node_modulesへ保存<br/>ずっと使う部品</div>
+       </div>
+       <div id="nx1" style="flex:1;padding:8px;border-radius:8px;background:#ecfdf5;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:10px;font-weight:900;color:#065f46;">npx</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;">入れずに1回実行<br/>PCを汚さない</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const npx = t >= 0.5;
+      document.getElementById('nx0').style.opacity = npx ? '0.35' : '1';
+      document.getElementById('nx1').style.opacity = npx ? '1' : '0.35';
+      applyPill(top, npx ? 'ok' : 'info', npx ? 'npx：単発CLIを使い捨て実行' : 'npm install：プロジェクトへ導入');
+      applyPill(bot, 'muted', '「ずっと使う」か「1回だけ使う」かで選ぶ');
+    }
+  ),
+
+  'dev-supply-chain': () => mockScene(
+    `<div id="scBox" style="padding:8px 10px;border-radius:8px;border:1.5px solid #cbd5e1;font-family:monospace;font-size:10px;line-height:1.5;"></div>`,
+    (t, top, bot) => {
+      const box = document.getElementById('scBox');
+      const ok = t >= 0.5;
+      if (!ok) {
+        applyPill(top, 'bad', '⚠ 偽パッケージ & postinstall 罠');
+        applyPill(bot, 'bad', '1文字違いの偽名で導入直後に裏実行される');
+        box.style.borderColor = '#ef4444'; box.style.background = '#fef2f2'; box.style.color = '#991b1b';
+        box.innerHTML = 'npm install reqeusts  ← 1文字違い!<br/>⚡ postinstall が自動で裏実行…';
+      } else {
+        applyPill(top, 'ok', '✓ 許可前3秒チェックで防御');
+        applyPill(bot, 'ok', '部品名・コマンドを見てから許可ボタンを押す');
+        box.style.borderColor = '#10b981'; box.style.background = '#ecfdf5'; box.style.color = '#065f46';
+        box.innerHTML = '✓ 綴り・公式公開元を確認<br/>✓ 不要な外部依存は入れない';
+      }
+    }
+  ),
+
+  'dev-npm-audit': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div id="au0" style="padding:6px 9px;border-radius:7px;font-size:10px;font-weight:900;"></div>
+       <div style="height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+         <div id="auBar" style="height:100%;width:0%;border-radius:999px;"></div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const au = document.getElementById('au0');
+      const bar = document.getElementById('auBar');
+      if (t < 0.45) {
+        bar.style.width = `${(t / 0.45 * 100).toFixed(0)}%`; bar.style.background = '#0ea5e9';
+        au.textContent = '🔍 依存パッケージを総点検中…'; au.style.background = '#e0f2fe'; au.style.color = '#0369a1';
+        applyPill(top, 'info', 'npm audit 実行中');
+        applyPill(bot, 'muted', '既知のセキュリティ弱点を自動スキャン');
+      } else if (t < 0.72) {
+        bar.style.width = '100%'; bar.style.background = '#ef4444';
+        au.textContent = '⚠ 1件のHigh脆弱性を検知（古い版）'; au.style.background = '#fee2e2'; au.style.color = '#b91c1c';
+        applyPill(top, 'bad', '脆弱性を発見 → 安全版へ更新');
+        applyPill(bot, 'bad', '公開前に古い依存の穴を潰せる');
+      } else {
+        bar.style.width = '100%'; bar.style.background = '#10b981';
+        au.textContent = '✓ 0 vulnerabilities（安全版へ更新済）'; au.style.background = '#dcfce7'; au.style.color = '#15803d';
+        applyPill(top, 'ok', '✓ 点検クリア（0 vulnerabilities）');
+        applyPill(bot, 'ok', '定期チェックで依存ライブラリを安全維持');
+      }
+    }
+  ),
+
+  'dev-env-secrets': () => flowScene(
+    [{ img: A.safe, label: '.env（ローカル）' }, { img: A.shield, label: '.gitignore 防壁' }, { img: A.git, label: 'GitHub（公開）' }],
+    [
+      { tEnd: 0.48, top: '秘密値は .gitignore でGitへ絶対上げない', bot: 'APIキー・トークンはローカル隔離が絶対ルール', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
+      { tEnd: 1.00, top: '本番は Secret Manager / Workers Secret へ', bot: 'コードと秘密を完全分離して漏洩ゼロ', tone: 'ok', activeNodes: [0, 1], orbFrom: 1, orbTo: 0 },
+    ]
+  ),
+
+  'dev-docker-container': () => mockScene(
+    `<div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+       <div id="dkBox" style="padding:10px 14px;border-radius:10px;background:#e0f2fe;border:2px solid #0ea5e9;text-align:center;">
+         <div style="font-size:10.5px;font-weight:900;color:#0369a1;">📦 コンテナ</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:3px;">アプリ + ランタイム + 設定</div>
+       </div>
+       <div style="font-size:14px;font-weight:900;color:#10b981;">→</div>
+       <div style="display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:800;">
+         <div id="dkE1" style="padding:4px 8px;border-radius:6px;background:#dcfce7;color:#15803d;">開発PC ✓ 同じ動作</div>
+         <div id="dkE2" style="padding:4px 8px;border-radius:6px;background:#dcfce7;color:#15803d;">クラウド本番 ✓ 同じ動作</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const ok = t >= 0.4;
+      document.getElementById('dkBox').style.transform = ok ? 'scale(1.04)' : 'scale(1)';
+      document.getElementById('dkE1').style.opacity = ok ? '1' : '0.35';
+      document.getElementById('dkE2').style.opacity = t >= 0.65 ? '1' : '0.35';
+      applyPill(top, 'ok', '環境ごと箱詰めして再現性100%');
+      applyPill(bot, 'ok', '「自分のPCでは動くのに…」を仕組みで解消');
     }
   ),
 };
