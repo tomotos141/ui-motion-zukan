@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>個人スキル図鑑 — 使えるAIスキル一覧</title>
+  <meta name="description" content="手元で使える汎用AIスキルをカテゴリ別に一覧化。コマンド（/skill-name）や使い方の指示文をワンクリックでコピーできます。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2338bdf8'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='bold' fill='%230b1120'>✦</text></svg>" />
+  <link rel="stylesheet" href="./style.css?v=10" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">⚡</div>
+        <div>
+          <h1 class="brand__title">個人スキル図鑑</h1>
+          <p class="brand__sub">名前を覚えなくていい。やりたいことから探して、/コマンドを即コピー。</p>
+        </div>
+      </div>
+
+      <nav class="page-switch" aria-label="ページ切替">
+        <a class="page-switch__link" href="./index.html">GIF図鑑</a>
+        <a class="page-switch__link is-active" href="./skills.html" aria-current="page">スキル図鑑</a>
+      </nav>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <svg class="search-box__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="スキル名・やりたいことで検索（例: 推敲、論文、図解、Stitch、動画）" autocomplete="off" />
+        </label>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマを切り替え" title="ライト／ダーク切替">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="カテゴリ">
+      <div id="categoryTabs" class="tabs"></div>
+      <div class="tabs-meta">
+        <button id="manualFilterBtn" class="chip-toggle" type="button" aria-pressed="false">手動呼出のみ</button>
+        <div id="resultCount" class="result-count" aria-live="polite"></div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section id="skillGrid" class="skill-grid" aria-label="スキル一覧"></section>
+    <div id="emptyState" class="empty-state" hidden>
+      <p class="empty-state__title">条件に合うスキルが見つかりませんでした</p>
+      <button id="resetFilterBtn" class="btn btn--primary" type="button">絞り込みをリセット</button>
+    </div>
+  </main>
+
+  <dialog id="detailModal" class="modal" aria-labelledby="modalTitle">
+    <div class="modal__box">
+      <div class="modal__head">
+        <div>
+          <div class="skill-badges">
+            <span id="modalCategory" class="chip"></span>
+            <span id="modalManualBadge" class="chip chip--warn" hidden>手動呼出のみ</span>
+          </div>
+          <h2 id="modalTitle" class="modal__title"></h2>
+          <p id="modalCommand" class="modal__en"></p>
+        </div>
+        <button id="modalClose" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="info-block">
+          <h3>何ができる？</h3>
+          <p id="modalSummary"></p>
+        </div>
+        <div class="info-block">
+          <h3>使いどころ</h3>
+          <p id="modalWhen"></p>
+        </div>
+        <div class="info-block">
+          <h3>そのまま貼れる指示フレーズ例</h3>
+          <div class="prompt-box">
+            <code id="modalPrompt"></code>
+          </div>
+        </div>
+        <div id="modalTags" class="tags"></div>
+      </div>
+      <div class="modal__foot">
+        <button id="modalCopyCmd" class="btn" type="button">コマンドをコピー</button>
+        <button id="modalCopyPrompt" class="btn btn--primary" type="button">指示文をコピー</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./skills.js?v=10"></script>
+</body>
+</html>
