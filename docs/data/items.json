@@ -43,6 +43,18 @@
     {
       "id": "security",
       "label": "認証・認可・通信"
+    },
+    {
+      "id": "ops",
+      "label": "自動化・API・安全運用"
+    },
+    {
+      "id": "web",
+      "label": "Web表示・ブラウザ"
+    },
+    {
+      "id": "dev",
+      "label": "開発環境・パッケージ安全"
     }
   ],
   "items": [
@@ -1324,6 +1336,294 @@
         "429",
         "DDoS対策",
         "API保護"
+      ]
+    },
+    {
+      "id": "ops-webhook-polling",
+      "category": "ops",
+      "name": "Webhook とポーリング",
+      "enName": "Webhook vs Polling",
+      "summary": "毎分「更新ある？」と聞きに行くのがポーリング、イベント発生時だけ相手からプッシュ通知が届くのがWebhook。",
+      "whenToUse": "無駄なAPI消費や遅延を減らし、イベント発生と同時に即座に自動処理を動かしたいとき",
+      "prompt": "5分おきのポーリングではなく Webhook でイベント受信し、署名検証つきで即時処理する構成にして",
+      "tags": [
+        "自動化",
+        "API",
+        "Webhook",
+        "ポーリング",
+        "通知"
+      ]
+    },
+    {
+      "id": "ops-idempotency",
+      "category": "ops",
+      "name": "冪等性（二重実行を防ぐ）",
+      "enName": "Idempotency",
+      "summary": "通信リトライや再実行で同じ処理が2回走っても、処理済みIDで弾いて「二重送信・二重登録」を起こさない設計。",
+      "whenToUse": "通知ボット・決済・DB登録など、再試行で重複事故を絶対に起こしたくないとき",
+      "prompt": "イベントIDをキーにした冪等性チェックを入れて、リトライや再実行が起きても二重送信・二重登録しないようにして",
+      "tags": [
+        "自動化",
+        "冪等性",
+        "重複防止",
+        "安全設計",
+        "リトライ"
+      ]
+    },
+    {
+      "id": "ops-fail-closed",
+      "category": "ops",
+      "name": "Fail-closed（迷ったら閉じる）",
+      "enName": "Fail-Closed Design",
+      "summary": "名簿取得エラー・設定欠落・想定外入力が起きたとき、通してしまう（Fail-open）のではなく必ず拒否・停止する安全原則。",
+      "whenToUse": "認証・認可・外部送信・医療データなど「誤って通す事故」をゼロにしたいとき",
+      "prompt": "設定欠落や外部取得エラー時は必ず403または処理停止に倒す fail-closed 設計にして",
+      "tags": [
+        "セキュリティ",
+        "fail-closed",
+        "安全設計",
+        "障害対応",
+        "認可"
+      ]
+    },
+    {
+      "id": "ops-retry-backoff",
+      "category": "ops",
+      "name": "リトライ & 指数バックオフ",
+      "enName": "Retry & Exponential Backoff",
+      "summary": "一時的な通信エラー時にすぐ連打せず、1秒→2秒→4秒と待ち時間を倍々に広げながら再試行して優しく回復する手法。",
+      "whenToUse": "外部APIの一時的な429/503エラーで自動化ジョブ全体を落としたくないとき",
+      "prompt": "一時エラー（429/5xx）のみ最大3回まで指数バックオフ付きでリトライし、4xx認証エラーは即停止して",
+      "tags": [
+        "自動化",
+        "リトライ",
+        "バックオフ",
+        "API",
+        "耐障害性"
+      ]
+    },
+    {
+      "id": "ops-async-queue",
+      "category": "ops",
+      "name": "非同期キュー（裏で順番処理）",
+      "enName": "Async Queue / Background Job",
+      "summary": "重い処理（PDF生成・AI解析・一括送信）を待たせず受付だけ即返し、裏のキューで順番に安定実行する仕組み。",
+      "whenToUse": "画面のタイムアウトやフリーズを防ぎ、大量リクエストを安全にさばきたいとき",
+      "prompt": "重い処理は即座に202受付を返し、バックグラウンドキューで非同期実行＋完了通知する構成にして",
+      "tags": [
+        "API",
+        "非同期",
+        "キュー",
+        "タイムアウト防止",
+        "スケーリング"
+      ]
+    },
+    {
+      "id": "ops-cron-schedule",
+      "category": "ops",
+      "name": "Cron / 定期スケジュール実行",
+      "enName": "Cron / Scheduled Job",
+      "summary": "「毎朝8:00」「毎週月曜」など決まった時刻に自動でスクリプトを起動し、監視・集計・リマインドを無人化する仕組み。",
+      "whenToUse": "毎日・毎週の定型チェックや死活監視（ハートビート）を人の手から解放したいとき",
+      "prompt": "毎週月曜8時に死活監視を自動実行するCronトリガーを設定し、異常時だけ通知して",
+      "tags": [
+        "自動化",
+        "Cron",
+        "定期実行",
+        "監視",
+        "スケジュール"
+      ]
+    },
+    {
+      "id": "web-ssr-csr",
+      "category": "web",
+      "name": "SSR と CSR の違い",
+      "enName": "SSR vs CSR",
+      "summary": "サーバー側で完成HTMLを作って返すのがSSR（初期表示・SEOに強い）、ブラウザ側でJSが画面を組むのがCSR（アプリ的操作に強い）。",
+      "whenToUse": "公開LP・SEO重視ページ（SSR/静的）か、ログイン後の管理ツール（CSR）か選ぶとき",
+      "prompt": "公開ページはSEOと初期表示速度のためSSRまたは静的出力にし、管理画面の対話部分はCSRにして",
+      "tags": [
+        "Web",
+        "SSR",
+        "CSR",
+        "SEO",
+        "パフォーマンス"
+      ]
+    },
+    {
+      "id": "web-storage-trio",
+      "category": "web",
+      "name": "Cookie / LocalStorage / Session",
+      "enName": "Browser Storage Trio",
+      "summary": "毎回サーバーへ送る認証用＝Cookie、端末に永続保存＝LocalStorage、タブを閉じると消える一時保存＝SessionStorage。",
+      "whenToUse": "テーマ設定・一時入力・認証トークンをブラウザのどこに置くべきか迷ったとき",
+      "prompt": "認証はHttpOnly Cookie、UIテーマ設定だけLocalStorage、秘密情報はブラウザ保存しない設計にして",
+      "tags": [
+        "Web",
+        "Cookie",
+        "LocalStorage",
+        "Session",
+        "ブラウザ"
+      ]
+    },
+    {
+      "id": "web-responsive",
+      "category": "web",
+      "name": "レスポンシブ & ブレークポイント",
+      "enName": "Responsive & Breakpoints",
+      "summary": "PC（3列）→ タブレット（2列）→ スマホ（1列）のように、画面幅の境目（ブレークポイント）でレイアウトを自動最適化する設計。",
+      "whenToUse": "PCだけでなくiPadやスマホでも横スクロールなしで綺麗に見せたいとき",
+      "prompt": "PC・iPad縦横・スマホの各ブレークポイントで横はみ出しゼロになるレスポンシブグリッドにして",
+      "tags": [
+        "Web",
+        "レスポンシブ",
+        "iPad",
+        "スマホ",
+        "CSS"
+      ]
+    },
+    {
+      "id": "web-lazy-load",
+      "category": "web",
+      "name": "遅延読み込み（Lazy Load）",
+      "enName": "Lazy Loading",
+      "summary": "画面外にある大量の画像やGIFを最初からは読み込まず、スクロールして近づいたタイミングで順次読み込んで初期表示を速くする。",
+      "whenToUse": "図鑑やギャラリーなど画像が多いページの初回表示と通信量を軽くしたいとき",
+      "prompt": "ファーストビュー以外の画像とGIFには loading='lazy' と明示サイズ（width/height）を付けて初期表示を高速化して",
+      "tags": [
+        "Web",
+        "高速化",
+        "Lazy Load",
+        "画像最適化",
+        "通信量"
+      ]
+    },
+    {
+      "id": "web-cwv",
+      "category": "web",
+      "name": "Core Web Vitals（LCP・CLS）",
+      "enName": "Core Web Vitals",
+      "summary": "Googleが評価する体感速度の指標。主役が出る速さ（LCP）と、読込中に画面がガタッとズレない安定性（CLS）が鍵。",
+      "whenToUse": "「表示が遅い」「押そうとしたボタンがズレて誤タップする」を改善したいとき",
+      "prompt": "画像にaspect-ratioを固定してCLS（レイアウトズレ）を0にし、主要要素のLCPを改善して",
+      "tags": [
+        "Web",
+        "SEO",
+        "LCP",
+        "CLS",
+        "パフォーマンス"
+      ]
+    },
+    {
+      "id": "web-spa-mpa",
+      "category": "web",
+      "name": "SPA と MPA の違い",
+      "enName": "SPA vs MPA",
+      "summary": "画面遷移のたびにHTML丸ごと読み直すのがMPA（シンプル・安全）、1枚のHTML内で中身だけ差し替えるのがSPA（高速・アプリ感）。",
+      "whenToUse": "独立画面のポータル（MPA）か、状態を保ったまま高速切替するWebアプリ（SPA）か選ぶとき",
+      "prompt": "画面ごとに権限境界を明確にしたいので独立HTMLのMPA構成にし、共通UIだけCSSで統一して",
+      "tags": [
+        "Web",
+        "SPA",
+        "MPA",
+        "アーキテクチャ",
+        "画面遷移"
+      ]
+    },
+    {
+      "id": "dev-package-lock",
+      "category": "dev",
+      "name": "package.json と package-lock",
+      "enName": "package.json vs lockfile",
+      "summary": "必要な部品の買い物メモが package.json、全部品の厳密なバージョンを1桁もズラさず固定するのが package-lock.json。",
+      "whenToUse": "「自分のPCでは動くのに本番や別のPCで壊れる」バージョン差異事故を防ぎたいとき",
+      "prompt": "package-lock.json を必ずGit管理し、CIや本番ビルドでは npm ci で厳密な版数を再現して",
+      "tags": [
+        "Node.js",
+        "npm",
+        "package.json",
+        "再現性",
+        "開発環境"
+      ]
+    },
+    {
+      "id": "dev-npm-npx",
+      "category": "dev",
+      "name": "npm install と npx の違い",
+      "enName": "npm install vs npx",
+      "summary": "プロジェクトに継続利用する部品を入れるのが npm install、PCに常駐させず1回だけ使い捨て実行するのが npx。",
+      "whenToUse": "CLIツールやひな形作成をPC環境を汚さずに1回だけ動かしたいとき",
+      "prompt": "単発のCLI実行はグローバル導入せず npx で1回だけ実行し、依存関係は最小限に保って",
+      "tags": [
+        "Node.js",
+        "npm",
+        "npx",
+        "CLI",
+        "開発環境"
+      ]
+    },
+    {
+      "id": "dev-supply-chain",
+      "category": "dev",
+      "name": "postinstall 罠と偽パッケージ",
+      "enName": "Supply Chain Risk",
+      "summary": "本物と1文字違いの偽パッケージや、導入直後に裏で自動実行される postinstall スクリプトによる乗っ取りを防ぐ知識。",
+      "whenToUse": "AIが提案したパッケージ導入コマンドの「許可」を押す前の3秒チェックに",
+      "prompt": "新規パッケージ追加時は公式名・公開元を確認し、不要な外部依存は増やさず標準APIを優先して",
+      "tags": [
+        "セキュリティ",
+        "npm",
+        "postinstall",
+        "偽パッケージ",
+        "許可前3秒"
+      ]
+    },
+    {
+      "id": "dev-npm-audit",
+      "category": "dev",
+      "name": "npm audit（脆弱性の自動点検）",
+      "enName": "npm audit",
+      "summary": "導入している全パッケージの既知の弱点（脆弱性）を自動で総点検し、深刻度と修正版を教えてくれる標準コマンド。",
+      "whenToUse": "公開前や定期メンテナンスで古い依存パッケージのセキュリティ穴を潰したいとき",
+      "prompt": "公開前に npm audit を実行して High/Critical の脆弱性がないか点検し、必要なら安全版へ更新して",
+      "tags": [
+        "セキュリティ",
+        "npm",
+        "脆弱性",
+        "監査",
+        "保守"
+      ]
+    },
+    {
+      "id": "dev-env-secrets",
+      "category": "dev",
+      "name": ".env と秘密管理（Git厳禁）",
+      "enName": ".env & Secret Management",
+      "summary": "APIキーやパスワードはコードやGitに絶対書かず、ローカルは .gitignore 済みの .env、本番は Secret Manager 等へ隔離保管する。",
+      "whenToUse": "API連携や認証鍵を扱うアプリを開発・デプロイするとき（漏洩防止の絶対ルール）",
+      "prompt": "APIキーはコードに直書きせず環境変数から読み込み、.env は .gitignore で確実に除外して",
+      "tags": [
+        "セキュリティ",
+        ".env",
+        "秘密管理",
+        "APIキー",
+        "Git"
+      ]
+    },
+    {
+      "id": "dev-docker-container",
+      "category": "dev",
+      "name": "コンテナ（Docker）隔離",
+      "enName": "Docker Container",
+      "summary": "アプリ本体とOS設定・実行環境を丸ごと1つの箱（コンテナ）に詰め込み、どのPC・サーバーでも100%同じ動作を保証する仕組み。",
+      "whenToUse": "開発PCとクラウド本番（Cloud Run等）の環境差によるトラブルをなくしたいとき",
+      "prompt": "実行環境の差異をなくすため、再現可能な Dockerfile でコンテナ化してデプロイできるようにして",
+      "tags": [
+        "開発環境",
+        "Docker",
+        "コンテナ",
+        "Cloud Run",
+        "再現性"
       ]
     }
   ]
