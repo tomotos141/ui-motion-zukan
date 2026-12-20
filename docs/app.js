@@ -209,7 +209,7 @@ function initTheme() {
 
 async function init() {
   initTheme();
-  const res = await fetch('./data/items.json?v=9', { cache: 'no-store' });
+  const res = await fetch('./data/items.json?v=10', { cache: 'no-store' });
   state.data = await res.json();
 
   renderTabs();
