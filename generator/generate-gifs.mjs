@@ -13,7 +13,7 @@ const gifsDir = path.join(rootDir, 'docs', 'gifs');
 const tmpDir = path.join(rootDir, '.tmp-frames');
 const stageUrl = pathToFileURL(path.join(__dirname, 'stage.html')).href;
 const richStageUrl = pathToFileURL(path.join(__dirname, 'stage-rich.html')).href;
-const RICH_CATS = new Set(['ux', 'design', 'marketing', 'ai', 'git', 'cloudflare', 'db', 'security', 'ops', 'web', 'dev']);
+const RICH_CATS = new Set(['ux', 'design', 'marketing', 'ai', 'git', 'cloudflare', 'db', 'security', 'ops', 'web', 'dev', 'slide', 'video', 'hiring', 'mgmt']);
 
 const filterIds = process.argv.slice(2);
 
