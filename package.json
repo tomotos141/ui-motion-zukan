@@ -1,0 +1,14 @@
+{
+  "name": "ui-motion-zukan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UI・デザインの動きや要素をGIFアニメーションで一覧できる図鑑",
+  "scripts": {
+    "gen:gifs": "node generator/generate-gifs.mjs",
+    "serve": "npx --yes serve docs -l 4173"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

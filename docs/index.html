@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI・動きGIF図鑑</title>
+  <meta name="description" content="名前を覚えなくても、GIFアニメーションでぱっと見で分かるUI・動きの用語図鑑。AIへの指示フレーズをワンクリックでコピーできます。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2338bdf8'/><text x='16' y='22' text-anchor='middle' font-size='18' font-weight='bold' fill='%230b1120'>✦</text></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">✦</div>
+        <div>
+          <h1 class="brand__title">UI・動きGIF図鑑</h1>
+          <p class="brand__sub">名前を覚えなくていい。動きを見て、そのまま指示文をコピー。</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <svg class="search-box__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="動き・使いどころ・タグで検索（例: 目次、エラー、固定）" autocomplete="off" />
+        </label>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="テーマを切り替え" title="ライト／ダーク切替">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="カテゴリ">
+      <div id="categoryTabs" class="tabs"></div>
+      <div id="resultCount" class="result-count" aria-live="polite"></div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section id="cardGrid" class="grid" aria-label="図鑑一覧"></section>
+    <div id="emptyState" class="empty-state" hidden>
+      <p class="empty-state__title">条件に合う動きが見つかりませんでした</p>
+      <button id="resetFilterBtn" class="btn btn--primary" type="button">絞り込みをリセット</button>
+    </div>
+  </main>
+
+  <dialog id="detailModal" class="modal" aria-labelledby="modalTitle">
+    <div class="modal__box">
+      <div class="modal__head">
+        <div>
+          <span id="modalCategory" class="chip"></span>
+          <h2 id="modalTitle" class="modal__title"></h2>
+          <p id="modalEn" class="modal__en"></p>
+        </div>
+        <button id="modalClose" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal__media">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal__body">
+        <div class="info-block">
+          <h3>どんな動き？</h3>
+          <p id="modalSummary"></p>
+        </div>
+        <div class="info-block">
+          <h3>使いどころ</h3>
+          <p id="modalWhen"></p>
+        </div>
+        <div class="info-block">
+          <h3>AIへの指示フレーズ例</h3>
+          <div class="prompt-box">
+            <code id="modalPrompt"></code>
+          </div>
+        </div>
+        <div id="modalTags" class="tags"></div>
+      </div>
+      <div class="modal__foot">
+        <button id="modalCopyName" class="btn" type="button">名前をコピー</button>
+        <button id="modalCopyPrompt" class="btn btn--primary" type="button">AI指示文をコピー</button>
+        <a id="modalDownload" class="btn" href="#" download>GIFを保存</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

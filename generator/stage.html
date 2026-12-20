@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=360, initial-scale=1" />
+<title>UI Motion Zukan Stage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 360px;
+    height: 220px;
+    overflow: hidden;
+    background: #0b1120;
+    color: #f8fafc;
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 360px;
+    height: 220px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
+      radial-gradient(circle at 85% 100%, rgba(129, 140, 248, 0.14), transparent 55%),
+      linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      #0b1120;
+    background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+  }
+  .scrollbar-track {
+    position: absolute;
+    right: 8px;
+    top: 16px;
+    bottom: 16px;
+    width: 5px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.2);
+    z-index: 50;
+  }
+  .scrollbar-thumb {
+    position: absolute;
+    left: 0;
+    width: 5px;
+    height: 36px;
+    border-radius: 99px;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  }
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+  }
+  .phone-frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 146px;
+    height: 196px;
+    border-radius: 22px;
+    background: #111827;
+    border: 2px solid #334155;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  .phone-notch {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 5px;
+    border-radius: 99px;
+    background: #334155;
+    z-index: 20;
+  }
+  .tap-dot {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.25);
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    z-index: 40;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const stage = document.getElementById('stage');
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeOutBack = (t) => {
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
+// 0 -> 1 (0..0.42), hold 1 (0.42..0.58), 1 -> 0 (0.58..0.92), hold 0 (0.92..1)
+const scrollCycle = (t) => {
+  if (t < 0.42) return easeInOut(t / 0.42);
+  if (t < 0.58) return 1;
+  if (t < 0.92) return 1 - easeInOut((t - 0.58) / 0.34);
+  return 0;
+};
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+
+function addScrollbar() {
+  const track = document.createElement('div');
+  track.className = 'scrollbar-track';
+  const thumb = document.createElement('div');
+  thumb.className = 'scrollbar-thumb';
+  track.appendChild(thumb);
+  stage.appendChild(track);
+  return (p) => {
+    const maxY = (220 - 32) - 36;
+    thumb.style.top = `${p * maxY}px`;
+  };
+}
+
+const DEMOS = {
+  /* ========== 1. SCROLL (16) ========== */
+  'scroll-zoom': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#0f172a;">
+        <div id="hero" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 60%,#ec4899 100%);transform-origin:center;">
+          <div style="width:68px;height:68px;border-radius:18px;background:rgba(255,255,255,0.2);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.4);">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+          </div>
+          <div style="margin-top:8px;font-size:12px;font-weight:700;letter-spacing:0.12em;color:#fff;">HERO VISUAL</div>
+        </div>
+        <div id="pct" class="badge-pill" style="position:absolute;left:10px;top:10px;">100%</div>
+      </div>`;
+    const setBar = addScrollbar();
+    const hero = document.getElementById('hero');
+    const pct = document.getElementById('pct');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      const s = lerp(0.76, 1.38, p);
+      hero.style.transform = `scale(${s.toFixed(3)})`;
+      pct.textContent = `${Math.round(s * 100)}%`;
+    };
+  },
+
+  'horizontal-scroll': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:18px 26px 18px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#111827;padding:14px 0;">
+        <div style="padding:0 14px 10px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;font-weight:700;color:#94a3b8;">CASE GALLERY</span>
+          <span style="font-size:10px;color:#38bdf8;">↓ scroll → slide</span>
+        </div>
+        <div id="row" style="display:flex;gap:12px;padding:0 14px;width:max-content;">
+          ${['#0ea5e9','#6366f1','#10b981','#f59e0b','#ec4899'].map((c,i) => `
+            <div style="width:118px;height:128px;border-radius:12px;background:linear-gradient(160deg,${c}33,${c}11);border:1px solid ${c}88;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div style="width:28px;height:28px;border-radius:8px;background:${c};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#0b1120;">0${i+1}</div>
+              <div>
+                <div style="height:8px;width:72%;background:#e2e8f0;border-radius:4px;margin-bottom:6px;"></div>
+                <div style="height:6px;width:52%;background:#64748b;border-radius:4px;"></div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const row = document.getElementById('row');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      row.style.transform = `translateX(${(-p * 340).toFixed(1)}px)`;
+    };
+  },
+
+  'sticky-pin': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#111827;display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px;">
+        <div style="position:relative;">
+          <div style="height:100%;border-radius:10px;background:linear-gradient(155deg,#1e3a8a,#312e81);border:1px solid #60a5fa;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+            <span style="font-size:10px;font-weight:700;color:#93c5fd;">PINNED</span>
+            <div id="pinIcon" style="width:42px;height:42px;margin:0 auto;border-radius:12px;background:#38bdf8;display:flex;align-items:center;justify-content:center;color:#0b1120;font-weight:800;font-size:16px;">1</div>
+            <div style="font-size:9px;color:#cbd5e1;text-align:center;">固定された図</div>
+          </div>
+        </div>
+        <div style="overflow:hidden;position:relative;">
+          <div id="col" style="display:flex;flex-direction:column;gap:10px;">
+            ${[1,2,3,4].map((n) => `
+              <div style="height:68px;border-radius:10px;background:#1e293b;border:1px solid #334155;padding:10px;">
+                <div style="font-size:10px;font-weight:700;color:#38bdf8;margin-bottom:6px;">STEP 0${n}</div>
+                <div style="height:6px;width:88%;background:#94a3b8;border-radius:3px;margin-bottom:5px;"></div>
+                <div style="height:6px;width:62%;background:#475569;border-radius:3px;"></div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const col = document.getElementById('col');
+    const pinIcon = document.getElementById('pinIcon');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      col.style.transform = `translateY(${(-p * 145).toFixed(1)}px)`;
+      pinIcon.textContent = String(Math.min(4, Math.floor(p * 3.5) + 1));
+    };
+  },
+
+  'mask-reveal': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#1e293b;display:flex;align-items:center;justify-content:center;">
+        <div style="font-size:11px;color:#64748b;letter-spacing:0.1em;">BEFORE SECTION</div>
+        <div id="mask" style="position:absolute;inset:0;background:linear-gradient(135deg,#06b6d4,#6366f1);display:flex;align-items:center;justify-content:center;flex-direction:column;clip-path:circle(14% at 50% 50%);">
+          <div style="font-size:16px;font-weight:800;color:#fff;letter-spacing:0.06em;">REVEALED</div>
+          <div style="font-size:10px;color:#e0f2fe;margin-top:4px;">clip-path: circle()</div>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const mask = document.getElementById('mask');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      const r = lerp(12, 95, p);
+      mask.style.clipPath = `circle(${r.toFixed(1)}% at 50% 50%)`;
+    };
+  },
+
+  'scroll-snap': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#111827;">
+        <div id="slides" style="width:100%;">
+          ${[
+            { t: 'SLIDE 01', bg: 'linear-gradient(135deg,#0284c7,#1d4ed8)' },
+            { t: 'SLIDE 02', bg: 'linear-gradient(135deg,#7c3aed,#4f46e5)' },
+            { t: 'SLIDE 03', bg: 'linear-gradient(135deg,#059669,#0d9488)' }
+          ].map((s) => `
+            <div style="height:186px;background:${s.bg};display:flex;align-items:center;justify-content:center;flex-direction:column;">
+              <div style="font-size:18px;font-weight:800;letter-spacing:0.08em;">${s.t}</div>
+              <div style="font-size:10px;opacity:0.85;margin-top:4px;">ピタッと吸着</div>
+            </div>`).join('')}
+        </div>
+        <div id="snapDots" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;">
+          <span style="width:6px;height:6px;border-radius:99px;background:#fff;"></span>
+          <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,0.35);"></span>
+          <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,0.35);"></span>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const slides = document.getElementById('slides');
+    const dots = [...document.querySelectorAll('#snapDots span')];
+    return (t) => {
+      // Snap in 3 discrete jumps: 0 -> 1 -> 2 -> 0
+      let idx = 0, pos = 0;
+      if (t < 0.22) { pos = 0; idx = 0; }
+      else if (t < 0.34) { pos = easeOutBack(seg(t, 0.22, 0.34)); idx = pos > 0.5 ? 1 : 0; }
+      else if (t < 0.56) { pos = 1; idx = 1; }
+      else if (t < 0.68) { pos = 1 + easeOutBack(seg(t, 0.56, 0.68)); idx = pos > 1.5 ? 2 : 1; }
+      else if (t < 0.86) { pos = 2; idx = 2; }
+      else { pos = lerp(2, 0, easeInOut(seg(t, 0.86, 1.0))); idx = Math.round(pos); }
+      setBar(clamp01(pos / 2));
+      slides.style.transform = `translateY(${(-pos * 186).toFixed(1)}px)`;
+      dots.forEach((d, i) => {
+        d.style.height = i === idx ? '16px' : '6px';
+        d.style.background = i === idx ? '#fff' : 'rgba(255,255,255,0.35)';
+      });
+    };
+  },
+
+  'stack-cards': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#0f172a;">
+        ${[
+          { id: 'c1', n: '01', label: 'REASON 01', bg: '#1e3a8a', bd: '#60a5fa' },
+          { id: 'c2', n: '02', label: 'REASON 02', bg: '#312e81', bd: '#818cf8' },
+          { id: 'c3', n: '03', label: 'REASON 03', bg: '#065f46', bd: '#34d399' }
+        ].map((c) => `
+          <div id="${c.id}" style="position:absolute;left:24px;right:24px;height:112px;border-radius:12px;background:${c.bg};border:1.5px solid ${c.bd};padding:14px;box-shadow:0 10px 24px rgba(0,0,0,0.4);transform-origin:top center;">
+            <div style="font-size:10px;font-weight:700;color:${c.bd};">${c.label}</div>
+            <div style="margin-top:8px;height:9px;width:72%;background:rgba(255,255,255,0.85);border-radius:4px;"></div>
+            <div style="margin-top:6px;height:7px;width:48%;background:rgba(255,255,255,0.4);border-radius:4px;"></div>
+          </div>`).join('')}
+      </div>`;
+    const setBar = addScrollbar();
+    const c1 = document.getElementById('c1');
+    const c2 = document.getElementById('c2');
+    const c3 = document.getElementById('c3');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      const p1 = clamp01(p * 2);
+      const p2 = clamp01((p - 0.5) * 2);
+      c1.style.top = `${lerp(36, 18, p)}px`;
+      c1.style.transform = `scale(${lerp(1, 0.86, p).toFixed(3)})`;
+      c1.style.opacity = String(lerp(1, 0.55, p).toFixed(2));
+
+      c2.style.top = `${lerp(195, 36, p1) - p2 * 8}px`;
+      c2.style.transform = `scale(${lerp(1, 0.93, p2).toFixed(3)})`;
+      c2.style.opacity = String(lerp(1, 0.78, p2).toFixed(2));
+
+      c3.style.top = `${lerp(205, 48, p2)}px`;
+    };
+  },
+
+  'text-highlight': () => {
+    const lines = [
+      '名前を知っていれば、',
+      'AIへの指示は一行で伝わる。',
+      '感覚ではなく語彙で、',
+      '狙った動きを再現しよう。'
+    ];
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;border:1px solid #334155;background:#111827;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+        ${lines.map((l, i) => `
+          <div style="position:relative;font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;">
+            <span style="color:#334155;">${l}</span>
+            <span id="hl${i}" style="position:absolute;left:0;top:0;color:#f8fafc;overflow:hidden;white-space:nowrap;width:0%;">${l}</span>
+          </div>`).join('')}
+      </div>`;
+    const setBar = addScrollbar();
+    const hls = lines.map((_, i) => document.getElementById(`hl${i}`));
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      hls.forEach((el, i) => {
+        const lp = clamp01((p * 4) - i);
+        el.style.width = `${(lp * 100).toFixed(1)}%`;
+      });
+    };
+  },
+
+  'scroll-video': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;border:1px solid #334155;background:#111827;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="badge-pill">FRAME <span id="fno" style="color:#38bdf8;">00</span>/60</span>
+          <span style="font-size:10px;color:#94a3b8;">SCRUBBED</span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+          <div id="partL" style="width:46px;height:56px;border-radius:10px;background:#0ea5e9;border:2px solid #7dd3fc;"></div>
+          <div id="partC" style="width:42px;height:42px;border-radius:50%;background:#818cf8;border:2px solid #c7d2fe;margin:0 4px;"></div>
+          <div id="partR" style="width:46px;height:56px;border-radius:10px;background:#10b981;border:2px solid #6ee7b7;"></div>
+        </div>
+        <div style="height:6px;border-radius:99px;background:#1e293b;overflow:hidden;">
+          <div id="vbar" style="height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#818cf8);"></div>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const fno = document.getElementById('fno');
+    const partL = document.getElementById('partL');
+    const partC = document.getElementById('partC');
+    const partR = document.getElementById('partR');
+    const vbar = document.getElementById('vbar');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      fno.textContent = String(Math.round(p * 60)).padStart(2, '0');
+      vbar.style.width = `${(p * 100).toFixed(1)}%`;
+      partL.style.transform = `translateX(${(-p * 34).toFixed(1)}px) rotate(${(-p * 18).toFixed(1)}deg)`;
+      partC.style.transform = `scale(${lerp(0.85, 1.25, p).toFixed(2)}) rotate(${(p * 180).toFixed(1)}deg)`;
+      partR.style.transform = `translateX(${(p * 34).toFixed(1)}px) rotate(${(p * 18).toFixed(1)}deg)`;
+    };
+  },
+
+  'scroll-spy': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;border:1px solid #334155;background:#111827;display:grid;grid-template-columns:108px 1fr;gap:12px;padding:12px;overflow:hidden;">
+        <div style="border-right:1px solid #1e293b;padding-right:8px;display:flex;flex-direction:column;gap:8px;justify-content:center;">
+          ${['1. 概要','2. 機能','3. 料金','4. FAQ'].map((label,i) => `
+            <div id="toc${i}" style="font-size:11px;padding:5px 8px;border-radius:6px;color:#64748b;border-left:2px solid transparent;">${label}</div>`).join('')}
+        </div>
+        <div style="overflow:hidden;position:relative;">
+          <div id="docBody" style="display:flex;flex-direction:column;gap:14px;">
+            ${['1. 概要','2. 機能','3. 料金','4. FAQ'].map((label) => `
+              <div style="height:76px;border-radius:8px;background:#1e293b;padding:10px;">
+                <div style="font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">${label}</div>
+                <div style="height:6px;width:90%;background:#475569;border-radius:3px;margin-bottom:5px;"></div>
+                <div style="height:6px;width:65%;background:#334155;border-radius:3px;"></div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const docBody = document.getElementById('docBody');
+    const tocs = [0,1,2,3].map((i) => document.getElementById(`toc${i}`));
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      docBody.style.transform = `translateY(${(-p * 195).toFixed(1)}px)`;
+      const active = Math.min(3, Math.floor(p * 3.99));
+      tocs.forEach((el, i) => {
+        const on = i === active;
+        el.style.color = on ? '#38bdf8' : '#64748b';
+        el.style.background = on ? 'rgba(56,189,248,0.14)' : 'transparent';
+        el.style.borderLeftColor = on ? '#38bdf8' : 'transparent';
+        el.style.fontWeight = on ? '700' : '400';
+      });
+    };
+  },
+
+  'curtain': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:linear-gradient(135deg,#059669,#0d9488);">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+          <div style="font-size:16px;font-weight:800;color:#fff;">NEXT FOOTER / CTA</div>
+          <div style="margin-top:8px;padding:6px 16px;border-radius:99px;background:#fff;color:#065f46;font-size:11px;font-weight:800;">今すぐ始める</div>
+        </div>
+        <div id="curtainTop" style="position:absolute;inset:0;background:#1e293b;border-bottom:3px solid #38bdf8;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 12px 24px rgba(0,0,0,0.5);">
+          <div style="font-size:13px;font-weight:700;color:#cbd5e1;">MAIN CONTENT</div>
+          <div style="font-size:10px;color:#64748b;margin-top:4px;">↑ めくれ上がる</div>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const top = document.getElementById('curtainTop');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      top.style.transform = `translateY(${(-p * 100).toFixed(1)}%)`;
+    };
+  },
+
+  'split-scroll': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#111827;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;">
+        <div style="overflow:hidden;position:relative;">
+          <div id="leftCol" style="display:flex;flex-direction:column;gap:10px;">
+            ${['#0ea5e9','#38bdf8','#0284c7','#0369a1'].map((c,i)=>`<div style="height:68px;border-radius:10px;background:${c}33;border:1px solid ${c};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#bae6fd;">L-${i+1} ↑</div>`).join('')}
+          </div>
+        </div>
+        <div style="overflow:hidden;position:relative;">
+          <div id="rightCol" style="display:flex;flex-direction:column;gap:10px;">
+            ${['#ec4899','#f43f5e','#a855f7','#6366f1'].map((c,i)=>`<div style="height:68px;border-radius:10px;background:${c}33;border:1px solid ${c};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fbcfe8;">R-${i+1} ↓</div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const leftCol = document.getElementById('leftCol');
+    const rightCol = document.getElementById('rightCol');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      leftCol.style.transform = `translateY(${(-p * 135).toFixed(1)}px)`;
+      rightCol.style.transform = `translateY(${(-135 + p * 135).toFixed(1)}px)`;
+    };
+  },
+
+  'scroll-skew': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#111827;padding:14px;">
+        <div id="skewList" style="display:flex;flex-direction:column;gap:10px;">
+          ${['#38bdf8','#818cf8','#34d399','#fbbf24','#fb7185'].map((c,i)=>`
+            <div style="height:52px;border-radius:10px;background:#1e293b;border:1px solid ${c}88;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:${c};"></span>
+                <span style="font-size:12px;font-weight:700;">ITEM CARD 0${i+1}</span>
+              </div>
+              <span style="font-size:10px;color:${c};">skewY</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const list = document.getElementById('skewList');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      // velocity approx via derivative
+      const dt = 0.01;
+      const v = (scrollCycle((t + dt) % 1) - scrollCycle((t - dt + 1) % 1)) / (2 * dt);
+      const deg = Math.max(-10, Math.min(10, v * 4.5));
+      list.style.transform = `translateY(${(-p * 130).toFixed(1)}px) skewY(${deg.toFixed(2)}deg)`;
+    };
+  },
+
+  'step-timeline': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;border:1px solid #334155;background:#111827;padding:20px 24px;position:relative;">
+        <div style="position:absolute;left:35px;top:30px;bottom:30px;width:3px;background:#1e293b;border-radius:99px;">
+          <div id="tline" style="width:100%;height:0%;background:#38bdf8;border-radius:99px;box-shadow:0 0 10px #38bdf8;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
+          ${['ヒアリング','設計・試作','テスト検証','本番公開'].map((label,i)=>`
+            <div style="display:flex;align-items:center;gap:14px;position:relative;z-index:2;">
+              <div id="tn${i}" style="width:24px;height:24px;border-radius:50%;background:#1e293b;border:2px solid #475569;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#64748b;">${i+1}</div>
+              <div id="tl${i}" style="font-size:13px;font-weight:700;color:#475569;">${label}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const tline = document.getElementById('tline');
+    const nodes = [0,1,2,3].map((i) => document.getElementById(`tn${i}`));
+    const labels = [0,1,2,3].map((i) => document.getElementById(`tl${i}`));
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      tline.style.height = `${(p * 100).toFixed(1)}%`;
+      nodes.forEach((n, i) => {
+        const on = p >= i / 3 - 0.02;
+        n.style.background = on ? '#38bdf8' : '#1e293b';
+        n.style.borderColor = on ? '#7dd3fc' : '#475569';
+        n.style.color = on ? '#0b1120' : '#64748b';
+        n.style.transform = on ? 'scale(1.12)' : 'scale(1)';
+        labels[i].style.color = on ? '#f8fafc' : '#475569';
+      });
+    };
+  },
+
+  'scroll-rotate': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;border:1px solid #334155;background:#111827;display:flex;align-items:center;justify-content:center;">
+        <svg id="rotSvg" width="136" height="136" viewBox="0 0 140 140">
+          <defs>
+            <path id="circlePath" d="M 70,70 m -48,0 a 48,48 0 1,1 96,0 a 48,48 0 1,1 -96,0"/>
+          </defs>
+          <circle cx="70" cy="70" r="60" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <circle cx="70" cy="70" r="34" fill="rgba(56,189,248,0.14)" stroke="#818cf8" stroke-width="2"/>
+          <text fill="#e2e8f0" font-size="10.5" font-weight="700" letter-spacing="2.8">
+            <textPath href="#circlePath">SCROLL TO ROTATE • SCROLL TO ROTATE • </textPath>
+          </text>
+          <polygon points="70,52 75,65 88,70 75,75 70,88 65,75 52,70 65,65" fill="#38bdf8"/>
+        </svg>
+      </div>`;
+    const setBar = addScrollbar();
+    const svg = document.getElementById('rotSvg');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      svg.style.transform = `rotate(${(p * 360).toFixed(1)}deg)`;
+    };
+  },
+
+  'motion-path': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;border:1px solid #334155;background:#111827;">
+        <svg width="318" height="188" viewBox="0 0 318 188">
+          <path id="mpathBg" d="M 30 150 C 90 150, 80 35, 160 40 C 240 45, 210 150, 286 140" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="6 6"/>
+          <path id="mpath" d="M 30 150 C 90 150, 80 35, 160 40 C 240 45, 210 150, 286 140" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <g id="plane">
+            <circle r="11" fill="#38bdf8" opacity="0.25"/>
+            <polygon points="10,0 -7,-6 -4,0 -7,6" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+          </g>
+        </svg>
+      </div>`;
+    const setBar = addScrollbar();
+    const path = document.getElementById('mpath');
+    const plane = document.getElementById('plane');
+    const total = path.getTotalLength();
+    path.style.strokeDasharray = `${total}`;
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      const len = p * total;
+      path.style.strokeDashoffset = `${total - len}`;
+      const pt = path.getPointAtLength(len);
+      const pt2 = path.getPointAtLength(Math.min(total, len + 2));
+      const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
+      plane.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    };
+  },
+
+  'back-to-top': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px 26px 16px 16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#111827;padding:16px;">
+        <div id="article" style="display:flex;flex-direction:column;gap:10px;">
+          ${Array.from({length:7}).map((_,i)=>`
+            <div style="height:34px;border-radius:8px;background:#1e293b;padding:8px 12px;display:flex;align-items:center;gap:10px;">
+              <div style="height:8px;width:${55 + (i%3)*15}%;background:#475569;border-radius:4px;"></div>
+            </div>`).join('')}
+        </div>
+        <div id="fab" style="position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#0f172a;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,0.5);">
+          <svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute;inset:0;transform:rotate(-90deg);">
+            <circle cx="22" cy="22" r="19" fill="none" stroke="#334155" stroke-width="3"/>
+            <circle id="fabRing" cx="22" cy="22" r="19" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="119.4" stroke-dashoffset="119.4" stroke-linecap="round"/>
+          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </div>
+      </div>`;
+    const setBar = addScrollbar();
+    const article = document.getElementById('article');
+    const fab = document.getElementById('fab');
+    const ring = document.getElementById('fabRing');
+    return (t) => {
+      const p = scrollCycle(t);
+      setBar(p);
+      article.style.transform = `translateY(${(-p * 140).toFixed(1)}px)`;
+      const vis = easeOut(seg(p, 0.15, 0.35));
+      fab.style.opacity = vis.toFixed(2);
+      fab.style.transform = `translateY(${((1 - vis) * 18).toFixed(1)}px) scale(${lerp(0.75, 1, vis).toFixed(2)})`;
+      ring.style.strokeDashoffset = (119.4 * (1 - p)).toFixed(1);
+    };
+  },
+
+  /* ========== 2. AUTH / APP LAUNCH (16) ========== */
+  'splash-screen': () => {
+    stage.innerHTML = `
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div style="position:absolute;inset:0;background:#0f172a;padding:24px 12px 12px;display:flex;flex-direction:column;gap:8px;">
+          <div style="height:10px;width:55%;background:#38bdf8;border-radius:4px;"></div>
+          <div style="height:56px;border-radius:10px;background:#1e293b;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="height:44px;border-radius:8px;background:#1e293b;"></div>
+            <div style="height:44px;border-radius:8px;background:#1e293b;"></div>
+          </div>
+          <div style="height:28px;border-radius:8px;background:#1e293b;"></div>
+        </div>
+        <div id="splash" style="position:absolute;inset:0;background:linear-gradient(155deg,#0284c7,#4f46e5);display:flex;align-items:center;justify-content:center;flex-direction:column;">
+          <div id="sLogo" style="width:48px;height:48px;border-radius:14px;background:#fff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;">A</div>
+          <div style="margin-top:8px;font-size:10px;font-weight:700;letter-spacing:0.14em;color:#e0f2fe;">APP NAME</div>
+        </div>
+      </div>`;
+    const splash = document.getElementById('splash');
+    const logo = document.getElementById('sLogo');
+    return (t) => {
+      if (t < 0.35) {
+        const p = easeOutBack(seg(t, 0, 0.35));
+        splash.style.opacity = '1';
+        splash.style.transform = 'scale(1)';
+        logo.style.transform = `scale(${lerp(0.6, 1, p).toFixed(2)})`;
+      } else if (t < 0.55) {
+        splash.style.opacity = '1';
+        logo.style.transform = 'scale(1)';
+      } else if (t < 0.78) {
+        const p = easeInOut(seg(t, 0.55, 0.78));
+        splash.style.opacity = (1 - p).toFixed(2);
+        splash.style.transform = `scale(${lerp(1, 1.18, p).toFixed(2)})`;
+      } else {
+        splash.style.opacity = '0';
+      }
+    };
+  },
+
+  'logo-morph': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+        <div id="morphBox" style="width:74px;height:74px;background:linear-gradient(135deg,#38bdf8,#818cf8);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(99,102,241,0.4);">
+          <div id="morphInner" style="width:26px;height:26px;background:#0b1120;"></div>
+        </div>
+        <div id="morphTxt" style="margin-top:14px;font-size:12px;font-weight:800;letter-spacing:0.18em;color:#e2e8f0;opacity:0;">BRAND</div>
+      </div>`;
+    const box = document.getElementById('morphBox');
+    const inner = document.getElementById('morphInner');
+    const txt = document.getElementById('morphTxt');
+    return (t) => {
+      const p = scrollCycle(t);
+      const r = lerp(50, 22, p);
+      const rot = lerp(0, 45, p);
+      box.style.borderRadius = `${r.toFixed(1)}%`;
+      box.style.transform = `rotate(${rot.toFixed(1)}deg) scale(${lerp(0.82, 1.05, p).toFixed(2)})`;
+      inner.style.borderRadius = `${lerp(50, 6, p).toFixed(1)}%`;
+      inner.style.transform = `rotate(${(-rot * 2).toFixed(1)}deg)`;
+      txt.style.opacity = easeOut(seg(p, 0.45, 0.9)).toFixed(2);
+      txt.style.transform = `translateY(${((1 - easeOut(seg(p, 0.45, 0.9))) * 8).toFixed(1)}px)`;
+    };
+  },
+
+  'walkthrough': () => {
+    stage.innerHTML = `
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div style="position:absolute;inset:22px 0 34px;overflow:hidden;">
+          <div id="wtTrack" style="display:flex;width:438px;height:100%;">
+            ${[
+              { c: '#38bdf8', t: '見つける', s: '動きを一覧で比較' },
+              { c: '#818cf8', t: 'コピーする', s: '指示文を1タップ' },
+              { c: '#34d399', t: 'すぐ使える', s: 'AIにそのまま渡す' }
+            ].map((x)=>`
+              <div style="width:146px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                <div style="width:48px;height:48px;border-radius:14px;background:${x.c}22;border:2px solid ${x.c};margin-bottom:10px;"></div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">${x.t}</div>
+                <div style="font-size:9px;color:#94a3b8;margin-top:3px;">${x.s}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div id="wtDots" style="position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:5px;">
+          <span style="height:5px;border-radius:99px;background:#38bdf8;"></span>
+          <span style="height:5px;border-radius:99px;background:#334155;"></span>
+          <span style="height:5px;border-radius:99px;background:#334155;"></span>
+        </div>
+      </div>`;
+    const track = document.getElementById('wtTrack');
+    const dots = [...document.querySelectorAll('#wtDots span')];
+    return (t) => {
+      let pos = 0;
+      if (t < 0.25) pos = 0;
+      else if (t < 0.38) pos = easeInOut(seg(t, 0.25, 0.38));
+      else if (t < 0.62) pos = 1;
+      else if (t < 0.75) pos = 1 + easeInOut(seg(t, 0.62, 0.75));
+      else if (t < 0.88) pos = 2;
+      else pos = lerp(2, 0, easeInOut(seg(t, 0.88, 1.0)));
+      track.style.transform = `translateX(${(-pos * 146).toFixed(1)}px)`;
+      const idx = Math.round(pos);
+      dots.forEach((d, i) => {
+        d.style.width = i === idx ? '16px' : '5px';
+        d.style.background = i === idx ? '#38bdf8' : '#334155';
+      });
+    };
+  },
+
+  'page-indicator': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
+        <div id="piCard" style="width:180px;height:78px;border-radius:14px;background:#1e293b;border:1px solid #334155;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#e2e8f0;">PAGE 1 / 4</div>
+        <div id="piRow" style="display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:#111827;border:1px solid #334155;">
+          ${[0,1,2,3].map((i)=>`<div id="pid${i}" style="height:10px;border-radius:99px;background:#475569;"></div>`).join('')}
+        </div>
+      </div>`;
+    const card = document.getElementById('piCard');
+    const ds = [0,1,2,3].map((i) => document.getElementById(`pid${i}`));
+    return (t) => {
+      const f = (t * 4) % 4;
+      const a = Math.floor(f);
+      const b = (a + 1) % 4;
+      const frac = easeInOut(clamp01((f - a - 0.55) / 0.45));
+      card.textContent = `PAGE ${(frac > 0.5 ? b : a) + 1} / 4`;
+      ds.forEach((d, i) => {
+        let w = 10;
+        let active = 0;
+        if (i === a) { w = lerp(32, 10, frac); active = 1 - frac; }
+        else if (i === b) { w = lerp(10, 32, frac); active = frac; }
+        d.style.width = `${w.toFixed(1)}px`;
+        d.style.background = active > 0.5 ? '#38bdf8' : '#475569';
+      });
+    };
+  },
+
+  'coach-mark': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:16px;border-radius:14px;overflow:hidden;border:1px solid #334155;background:#1e293b;padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div style="height:10px;width:80px;background:#475569;border-radius:4px;"></div>
+          <div id="cmBtn" style="padding:5px 12px;border-radius:8px;background:#38bdf8;color:#0b1120;font-size:11px;font-weight:800;position:relative;z-index:20;">＋ 新規作成</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="height:56px;border-radius:8px;background:#0f172a;"></div>
+          <div style="height:56px;border-radius:8px;background:#0f172a;"></div>
+        </div>
+        <div id="cmOverlay" style="position:absolute;inset:0;background:rgba(2,6,23,0.78);z-index:10;"></div>
+        <div id="cmRing" style="position:absolute;right:10px;top:9px;width:88px;height:34px;border-radius:12px;border:2px solid #38bdf8;box-shadow:0 0 0 999px rgba(2,6,23,0.0);z-index:15;"></div>
+        <div id="cmTip" style="position:absolute;right:16px;top:52px;background:#f8fafc;color:#0f172a;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700;z-index:25;box-shadow:0 8px 20px rgba(0,0,0,0.4);">
+          まずはここから追加できます
+        </div>
+      </div>`;
+    const ov = document.getElementById('cmOverlay');
+    const ring = document.getElementById('cmRing');
+    const tip = document.getElementById('cmTip');
+    return (t) => {
+      const p = easeOut(seg(t, 0.08, 0.3)) * (1 - easeInOut(seg(t, 0.82, 0.96)));
+      const pulse = 1 + Math.sin(t * Math.PI * 6) * 0.05;
+      ov.style.opacity = p.toFixed(2);
+      ring.style.opacity = p.toFixed(2);
+      ring.style.transform = `scale(${(p * pulse).toFixed(3)})`;
+      tip.style.opacity = p.toFixed(2);
+      tip.style.transform = `translateY(${((1 - p) * 10).toFixed(1)}px)`;
+    };
+  },
+
+  'permission-sheet': () => {
+    stage.innerHTML = `
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div style="position:absolute;inset:0;background:#0f172a;padding:24px 12px;">
+          <div style="height:10px;width:60%;background:#334155;border-radius:4px;margin-bottom:10px;"></div>
+          <div style="height:48px;border-radius:8px;background:#1e293b;margin-bottom:8px;"></div>
+          <div style="height:48px;border-radius:8px;background:#1e293b;"></div>
+        </div>
+        <div id="psDim" style="position:absolute;inset:0;background:rgba(2,6,23,0.65);"></div>
+        <div id="psSheet" style="position:absolute;left:0;right:0;bottom:0;height:112px;border-radius:16px 16px 0 0;background:#1e293b;border-top:1px solid #475569;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+          <div style="width:28px;height:3px;border-radius:99px;background:#64748b;"></div>
+          <div style="font-size:11px;font-weight:800;color:#f8fafc;">通知をオンにしますか？</div>
+          <div style="font-size:9px;color:#94a3b8;text-align:center;">大事な更新だけお知らせします</div>
+          <div style="width:100%;padding:6px;border-radius:8px;background:#38bdf8;color:#0b1120;font-size:10px;font-weight:800;text-align:center;">許可する</div>
+        </div>
+      </div>`;
+    const dim = document.getElementById('psDim');
+    const sheet = document.getElementById('psSheet');
+    return (t) => {
+      const p = scrollCycle(t);
+      dim.style.opacity = p.toFixed(2);
+      sheet.style.transform = `translateY(${((1 - p) * 116).toFixed(1)}px)`;
+    };
+  },
+
+  'loading-button': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <div id="lbBtn" style="height:46px;border-radius:12px;background:#38bdf8;color:#0b1120;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 24px;box-shadow:0 8px 20px rgba(56,189,248,0.35);">
+          <span id="lbContent">ログインする</span>
+        </div>
+        <div id="lbTap" class="tap-dot" style="left:180px;top:110px;"></div>
+      </div>`;
+    const btn = document.getElementById('lbBtn');
+    const content = document.getElementById('lbContent');
+    const tap = document.getElementById('lbTap');
+    return (t) => {
+      if (t < 0.18) {
+        btn.style.width = '164px';
+        btn.style.background = '#38bdf8';
+        content.innerHTML = 'ログインする';
+        tap.style.opacity = '0';
+      } else if (t < 0.28) {
+        const p = seg(t, 0.18, 0.28);
+        tap.style.opacity = (1 - p).toFixed(2);
+        tap.style.transform = `translate(-50%,-50%) scale(${lerp(0.4, 1.8, p).toFixed(2)})`;
+        btn.style.transform = `scale(${lerp(1, 0.94, Math.sin(p * Math.PI)).toFixed(3)})`;
+      } else if (t < 0.72) {
+        tap.style.opacity = '0';
+        btn.style.transform = 'scale(1)';
+        btn.style.width = '148px';
+        btn.style.background = '#0284c7';
+        const deg = ((t - 0.28) / 0.44) * 720;
+        content.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" style="transform:rotate(${deg.toFixed(0)}deg);vertical-align:middle;"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="40 20" stroke-linecap="round"/></svg><span style="color:#fff;margin-left:6px;">処理中...</span>`;
+      } else if (t < 0.92) {
+        btn.style.width = '148px';
+        btn.style.background = '#10b981';
+        content.innerHTML = `<span style="color:#0b1120;">✓ 完了</span>`;
+      } else {
+        btn.style.width = '164px';
+        btn.style.background = '#38bdf8';
+        content.innerHTML = 'ログインする';
+      }
+    };
+  },
+
+  'password-toggle': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <div style="width:248px;">
+          <div style="font-size:10px;color:#94a3b8;margin-bottom:6px;font-weight:700;">PASSWORD</div>
+          <div style="height:44px;border-radius:10px;background:#1e293b;border:1.5px solid #475569;padding:0 12px;display:flex;align-items:center;justify-content:space-between;">
+            <span id="pwTxt" style="font-family:Consolas,monospace;font-size:15px;letter-spacing:0.12em;color:#f8fafc;">••••••••••</span>
+            <div id="pwEye" style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#38bdf8;"></div>
+          </div>
+        </div>
+        <div id="pwTap" class="tap-dot" style="left:282px;top:118px;"></div>
+      </div>`;
+    const txt = document.getElementById('pwTxt');
+    const eye = document.getElementById('pwEye');
+    const tap = document.getElementById('pwTap');
+    const eyeOpen = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const eyeOff = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    return (t) => {
+      const show = t >= 0.3 && t < 0.78;
+      txt.textContent = show ? 'Motion2026' : '••••••••••';
+      txt.style.color = show ? '#38bdf8' : '#f8fafc';
+      eye.innerHTML = show ? eyeOpen : eyeOff;
+      const tapP = t >= 0.24 && t < 0.36 ? seg(t, 0.24, 0.36) : (t >= 0.72 && t < 0.84 ? seg(t, 0.72, 0.84) : 0);
+      tap.style.opacity = tapP > 0 ? (1 - tapP).toFixed(2) : '0';
+      tap.style.transform = `translate(-50%,-50%) scale(${lerp(0.4, 1.7, tapP).toFixed(2)})`;
+    };
+  },
+
+  'input-shake': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <div id="shWrap" style="width:244px;">
+          <div style="font-size:10px;color:#94a3b8;margin-bottom:6px;font-weight:700;">PASSCODE</div>
+          <div id="shInput" style="height:42px;border-radius:10px;background:#1e293b;border:2px solid #475569;padding:0 12px;display:flex;align-items:center;font-size:13px;color:#e2e8f0;">wrong-pass</div>
+          <div id="shErr" style="margin-top:6px;font-size:10px;color:#fb7185;font-weight:700;opacity:0;">パスワードが一致しません</div>
+        </div>
+      </div>`;
+    const wrap = document.getElementById('shWrap');
+    const inp = document.getElementById('shInput');
+    const err = document.getElementById('shErr');
+    return (t) => {
+      if (t >= 0.25 && t < 0.62) {
+        const p = seg(t, 0.25, 0.62);
+        const amp = (1 - p) * 12;
+        const x = Math.sin(p * Math.PI * 7) * amp;
+        wrap.style.transform = `translateX(${x.toFixed(1)}px)`;
+        inp.style.borderColor = '#fb7185';
+        err.style.opacity = '1';
+      } else if (t >= 0.62 && t < 0.85) {
+        wrap.style.transform = 'translateX(0)';
+        inp.style.borderColor = '#fb7185';
+        err.style.opacity = '1';
+      } else {
+        wrap.style.transform = 'translateX(0)';
+        inp.style.borderColor = '#475569';
+        err.style.opacity = '0';
+      }
+    };
+  },
+
+  'otp-input': () => {
+    const code = '482916';
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;">6桁の認証コードを入力</div>
+        <div style="display:flex;gap:8px;">
+          ${[0,1,2,3,4,5].map((i)=>`<div id="otp${i}" style="width:38px;height:46px;border-radius:10px;background:#1e293b;border:2px solid #334155;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#f8fafc;"></div>`).join('')}
+        </div>
+      </div>`;
+    const cells = [0,1,2,3,4,5].map((i) => document.getElementById(`otp${i}`));
+    return (t) => {
+      const filled = Math.min(6, Math.floor(seg(t, 0.08, 0.72) * 7));
+      const done = t >= 0.72 && t < 0.92;
+      cells.forEach((c, i) => {
+        if (i < filled) {
+          c.textContent = code[i];
+          c.style.borderColor = done ? '#34d399' : '#38bdf8';
+          c.style.background = done ? 'rgba(52,211,153,0.12)' : '#1e293b';
+        } else if (i === filled && !done) {
+          c.textContent = '|';
+          c.style.color = '#38bdf8';
+          c.style.borderColor = '#38bdf8';
+          c.style.background = '#1e293b';
+        } else {
+          c.textContent = '';
+          c.style.borderColor = '#334155';
+          c.style.background = '#1e293b';
+        }
+        if (i < filled) c.style.color = done ? '#34d399' : '#f8fafc';
+      });
+    };
+  },
+
+  'biometric-scan': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+        <div id="bioBox" style="position:relative;width:82px;height:82px;border-radius:22px;background:#111827;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <svg id="bioSvg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+            <circle cx="9" cy="10" r="0.8" fill="#38bdf8"/><circle cx="15" cy="10" r="0.8" fill="#38bdf8"/>
+            <path d="M9 15c1.2 1.2 4.8 1.2 6 0"/>
+          </svg>
+          <div id="scanLine" style="position:absolute;left:0;right:0;height:3px;background:#38bdf8;box-shadow:0 0 12px #38bdf8;"></div>
+        </div>
+        <div id="bioTxt" style="font-size:11px;font-weight:700;color:#94a3b8;">Face ID スキャン中...</div>
+      </div>`;
+    const box = document.getElementById('bioBox');
+    const line = document.getElementById('scanLine');
+    const txt = document.getElementById('bioTxt');
+    const svg = document.getElementById('bioSvg');
+    return (t) => {
+      if (t < 0.65) {
+        const y = ((Math.sin(t * Math.PI * 5) + 1) / 2) * 76;
+        line.style.display = 'block';
+        line.style.top = `${y.toFixed(1)}px`;
+        box.style.borderColor = '#38bdf8';
+        svg.setAttribute('stroke', '#38bdf8');
+        txt.textContent = 'Face ID スキャン中...';
+        txt.style.color = '#94a3b8';
+      } else {
+        line.style.display = 'none';
+        box.style.borderColor = '#34d399';
+        svg.setAttribute('stroke', '#34d399');
+        txt.textContent = '✓ 認証完了';
+        txt.style.color = '#34d399';
+      }
+    };
+  },
+
+  'success-check': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;">
+        <div id="scCircle" style="width:78px;height:78px;border-radius:50%;background:rgba(52,211,153,0.16);border:3px solid #34d399;display:flex;align-items:center;justify-content:center;">
+          <svg width="42" height="42" viewBox="0 0 40 40">
+            <path id="scPath" d="M 10 21 L 17 28 L 31 13" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="36" stroke-dashoffset="36"/>
+          </svg>
+        </div>
+        <div id="scLabel" style="font-size:12px;font-weight:800;color:#34d399;opacity:0;">送信が完了しました</div>
+      </div>`;
+    const circle = document.getElementById('scCircle');
+    const path = document.getElementById('scPath');
+    const label = document.getElementById('scLabel');
+    return (t) => {
+      const c = easeOutBack(seg(t, 0.05, 0.32));
+      const d = easeOut(seg(t, 0.28, 0.56));
+      const fade = 1 - seg(t, 0.88, 1.0);
+      circle.style.transform = `scale(${c.toFixed(3)})`;
+      circle.style.opacity = fade.toFixed(2);
+      path.style.strokeDashoffset = (36 * (1 - d)).toFixed(1);
+      label.style.opacity = (d * fade).toFixed(2);
+    };
+  },
+
+  'skeleton-loading': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:20px;border-radius:14px;border:1px solid #334155;background:#111827;padding:16px;overflow:hidden;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div class="sk" style="width:42px;height:42px;border-radius:50%;background:#1e293b;"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            <div class="sk" style="height:10px;width:55%;border-radius:5px;background:#1e293b;"></div>
+            <div class="sk" style="height:8px;width:35%;border-radius:5px;background:#1e293b;"></div>
+          </div>
+        </div>
+        <div class="sk" style="height:56px;border-radius:10px;background:#1e293b;margin-bottom:10px;"></div>
+        <div class="sk" style="height:10px;width:78%;border-radius:5px;background:#1e293b;"></div>
+        <div id="shimmer" style="position:absolute;top:0;bottom:0;width:120px;background:linear-gradient(90deg,transparent,rgba(148,163,184,0.22),transparent);transform:skewX(-18deg);"></div>
+      </div>`;
+    const shimmer = document.getElementById('shimmer');
+    return (t) => {
+      const x = lerp(-140, 380, (t * 1.5) % 1);
+      shimmer.style.left = `${x.toFixed(1)}px`;
+    };
+  },
+
+  'empty-state': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:18px;border-radius:14px;border:1px dashed #334155;background:#111827;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div id="esIcon" style="width:46px;height:46px;border-radius:14px;background:#1e293b;border:1px solid #475569;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#e2e8f0;">まだデータがありません</div>
+        <div style="font-size:10px;color:#64748b;">最初の1件を作成してみましょう</div>
+        <div id="esBtn" style="margin-top:4px;padding:6px 14px;border-radius:8px;background:#38bdf8;color:#0b1120;font-size:11px;font-weight:800;">＋ 新規作成</div>
+      </div>`;
+    const icon = document.getElementById('esIcon');
+    const btn = document.getElementById('esBtn');
+    return (t) => {
+      const y = Math.sin(t * Math.PI * 2) * 4;
+      icon.style.transform = `translateY(${y.toFixed(1)}px)`;
+      const s = 1 + Math.max(0, Math.sin(t * Math.PI * 2 - 1)) * 0.06;
+      btn.style.transform = `scale(${s.toFixed(3)})`;
+    };
+  },
+
+  'confetti': () => {
+    const pieces = Array.from({length: 26}, (_, i) => ({
+      angle: (i / 26) * Math.PI * 2 + (i % 3) * 0.12,
+      speed: 65 + (i * 17 % 75),
+      color: ['#38bdf8','#818cf8','#34d399','#fbbf24','#fb7185','#f472b6'][i % 6],
+      w: 6 + (i % 3) * 2,
+      h: 4 + (i % 2) * 3,
+      spin: (i % 2 ? 1 : -1) * (180 + i * 25)
+    }));
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <div id="cfCard" style="padding:12px 22px;border-radius:14px;background:#1e293b;border:1px solid #475569;font-size:13px;font-weight:800;z-index:5;">🎉 登録完了！</div>
+        ${pieces.map((p,i)=>`<div id="cf${i}" style="position:absolute;left:180px;top:110px;width:${p.w}px;height:${p.h}px;border-radius:2px;background:${p.color};z-index:10;"></div>`).join('')}
+      </div>`;
+    const card = document.getElementById('cfCard');
+    const els = pieces.map((_, i) => document.getElementById(`cf${i}`));
+    return (t) => {
+      const p = seg(t, 0.08, 0.92);
+      const pop = easeOutBack(seg(t, 0.05, 0.28));
+      card.style.transform = `scale(${lerp(0.85, 1, pop).toFixed(3)})`;
+      pieces.forEach((pc, i) => {
+        const el = els[i];
+        const x = Math.cos(pc.angle) * pc.speed * easeOut(p);
+        const y = Math.sin(pc.angle) * pc.speed * easeOut(p) + p * p * 95 - 12 * easeOut(p);
+        const op = p === 0 ? 0 : (p < 0.72 ? 1 : 1 - seg(p, 0.72, 1));
+        el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(pc.spin * p).toFixed(0)}deg)`;
+        el.style.opacity = op.toFixed(2);
+      });
+    };
+  },
+
+  'progress-ring': () => {
+    const r = 46;
+    const circ = 2 * Math.PI * r;
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <div style="position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;">
+          <svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg);">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="#1e293b" stroke-width="10"/>
+            <circle id="prArc" cx="60" cy="60" r="${r}" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"/>
+          </svg>
+          <div style="position:absolute;text-align:center;">
+            <div id="prNum" style="font-size:22px;font-weight:900;color:#f8fafc;">0%</div>
+            <div style="font-size:9px;color:#94a3b8;font-weight:700;">SETUP</div>
+          </div>
+        </div>
+      </div>`;
+    const arc = document.getElementById('prArc');
+    const num = document.getElementById('prNum');
+    return (t) => {
+      const p = scrollCycle(t);
+      arc.style.strokeDashoffset = (circ * (1 - p)).toFixed(1);
+      arc.setAttribute('stroke', p > 0.95 ? '#34d399' : '#38bdf8');
+      num.textContent = `${Math.round(p * 100)}%`;
+    };
+  }
+};
+
+let currentRender = null;
+window.__initDemo = (id) => {
+  stage.innerHTML = '';
+  const factory = DEMOS[id];
+  if (!factory) throw new Error(`Unknown demo id: ${id}`);
+  currentRender = factory();
+  currentRender(0);
+};
+window.__setProgress = (t) => {
+  if (currentRender) currentRender(t);
+};
+</script>
+</body>
+</html>
