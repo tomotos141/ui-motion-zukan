@@ -620,11 +620,10 @@ body {
 .skill-when {
   margin: 0;
   font-size: 12.5px;
+  line-height: 1.55;
   color: var(--text-muted);
-  background: var(--surface-2);
-  border-left: 3px solid var(--accent);
-  padding: 7px 10px;
-  border-radius: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
 }
 
 .skill-card__body .card__actions {
