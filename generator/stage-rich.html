@@ -275,22 +275,77 @@ const DEMOS = {
     ]
   ),
 
-  'agent-loop': () => flowScene(
-    [{ img: A.ai, label: '計画・判断' }, { img: A.laptop, label: 'ツール実行' }, { img: A.shield, label: 'テスト検証' }],
-    [
-      { tEnd: 0.34, top: 'Step 1 / 3  計画して実行', bot: 'チャット単発で終わらずツールを自分で叩く', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 0.67, top: 'Step 2 / 3  結果を検証', bot: 'エラーが出たら原因を読んで自動で直す', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-      { tEnd: 1.00, top: 'Step 3 / 3  検証OKで完了', bot: 'ゴール条件を満たすまで自律ループ', tone: 'ok', activeNodes: [2, 0], orbFrom: 2, orbTo: 0 },
-    ]
+  'agent-loop': () => mockScene(
+    `<svg width="260" height="86" viewBox="0 0 260 86" style="display:block;margin:0 auto;">
+       <ellipse cx="130" cy="44" rx="92" ry="30" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="5 5"/>
+       <rect id="al0" x="14" y="28" width="64" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+       <text x="46" y="47" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">① 計画</text>
+       <rect id="al1" x="98" y="4" width="64" height="28" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+       <text x="130" y="22" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">② 実行</text>
+       <rect id="al2" x="182" y="28" width="64" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+       <text x="214" y="47" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">③ 検証</text>
+       <rect id="al3" x="98" y="54" width="64" height="28" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+       <text id="al3t" x="130" y="72" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">④ 自動修正</text>
+       <circle id="alOrb" cx="46" cy="44" r="5.5" fill="#0ea5e9" stroke="#ffffff" stroke-width="2"/>
+     </svg>`,
+    (t, top, bot) => {
+      const ang = -Math.PI + t * Math.PI * 2;
+      const ox = 130 + Math.cos(ang) * 92;
+      const oy = 44 + Math.sin(ang) * 30;
+      const orb = document.getElementById('alOrb');
+      orb.setAttribute('cx', ox.toFixed(1));
+      orb.setAttribute('cy', oy.toFixed(1));
+      const idx = t < 0.22 ? 0 : t < 0.45 ? 1 : t < 0.68 ? 2 : t < 0.86 ? 3 : 2;
+      const done = t >= 0.86;
+      const cols = ['#0ea5e9', '#0ea5e9', done ? '#10b981' : '#f59e0b', '#ef4444'];
+      orb.setAttribute('fill', cols[idx]);
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`al${i}`);
+        el.setAttribute('stroke', i === idx ? cols[i] : '#cbd5e1');
+        el.setAttribute('fill', i === idx ? (done ? '#ecfdf5' : i === 3 ? '#fef2f2' : '#e0f2fe') : '#f8fafc');
+      }
+      if (done) {
+        applyPill(top, 'ok', '✓ 再検証 PASS → ゴール達成！');
+        applyPill(bot, 'ok', '成功するまで自律的にループを回す');
+      } else if (idx === 3) {
+        applyPill(top, 'bad', '✕ 検証失敗 → 原因を読んで自動修正');
+        applyPill(bot, 'bad', 'エラーが出たら自分で直してもう一度検証へ');
+      } else {
+        applyPill(top, idx === 2 ? 'warn' : 'info', ['① タスクを計画', '② ツールを自律実行', '③ テスト結果を検証'][idx]);
+        applyPill(bot, 'muted', 'チャット単発ではなく完了まで循環する');
+      }
+    }
   ),
 
-  'subagent': () => flowScene(
-    [{ img: A.ai, label: '親AI（指揮）' }, { img: A.docs, label: '子AI（調査）' }, { img: A.shield, label: '子AI（レビュー）' }],
-    [
-      { tEnd: 0.36, top: 'Step 1 / 3  重い作業を委譲', bot: '大量読込や独立レビューを別枠の子AIへ', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 0.68, top: 'Step 2 / 3  別コンテキストで並列', bot: '親AIの記憶を汚さずに同時進行', tone: 'warn', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-      { tEnd: 1.00, top: 'Step 3 / 3  要約だけ親へ統合', bot: 'スッキリした結論だけを親が受け取る', tone: 'ok', activeNodes: [2, 0], orbFrom: 2, orbTo: 0 },
-    ]
+  'subagent': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+       <div id="saP" style="padding:4px 14px;border-radius:999px;background:#e0f2fe;border:1.5px solid #0ea5e9;font-size:10px;font-weight:900;color:#0369a1;">親AI（指揮・統合のみ）</div>
+       <div style="display:flex;gap:6px;width:100%;">
+         ${['子AI: 調査', '子AI: 画像', '子AI: レビュー'].map((lbl, i) => `
+           <div id="sa${i}" style="flex:1;padding:6px 4px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+             <div style="font-size:9px;font-weight:800;color:#0f172a;">${lbl}</div>
+             <div style="height:6px;border-radius:999px;background:#e2e8f0;margin-top:5px;overflow:hidden;">
+               <div id="sab${i}" style="height:100%;width:0%;background:#0ea5e9;"></div>
+             </div>
+           </div>`).join('')}
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const p = seg(t, 0.1, 0.65);
+      const done = t >= 0.68;
+      [0, 1, 2].forEach((i) => {
+        const w = Math.min(100, p * (100 + i * 12));
+        const bar = document.getElementById(`sab${i}`);
+        bar.style.width = `${w.toFixed(0)}%`;
+        bar.style.background = done ? '#10b981' : '#0ea5e9';
+        document.getElementById(`sa${i}`).style.borderColor = done ? '#10b981' : '#0ea5e9';
+      });
+      document.getElementById('saP').style.background = done ? '#dcfce7' : '#e0f2fe';
+      document.getElementById('saP').style.borderColor = done ? '#10b981' : '#0ea5e9';
+      document.getElementById('saP').style.color = done ? '#15803d' : '#0369a1';
+      applyPill(top, done ? 'ok' : 'info', done ? '✓ 要約だけ親AIへ戻して統合' : '3つの子AIが別枠で同時並列実行');
+      applyPill(bot, done ? 'ok' : 'muted', '重い作業を隔離して親の記憶を綺麗に保つ');
+    }
   ),
 
   'context-window': () => mockScene(
@@ -330,12 +385,30 @@ const DEMOS = {
     }
   ),
 
-  'skills-rules': () => flowScene(
-    [{ img: A.book, label: 'Rules（憲法）' }, { img: A.ai, label: 'AI 本体' }, { img: A.docs, label: 'Skills（手順書）' }],
-    [
-      { tEnd: 0.45, top: '常時ロード：Rules (AGENTS.md)', bot: '毎回守る禁止事項・口調だけ薄く常駐', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: '必要時ロード：Skills (SKILL.md)', bot: '特定作業の詳しい手順は使う時だけ開く', tone: 'ok', activeNodes: [2, 1], orbFrom: 2, orbTo: 1 },
-    ]
+  'skills-rules': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div style="flex:1;padding:8px;border-radius:9px;background:#e0f2fe;border:2px solid #0ea5e9;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">Rules（常時ON）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;line-height:1.45;">AGENTS.md<br/>・禁止事項<br/>・共通ルール</div>
+       </div>
+       <div id="srBox" style="flex:1;padding:8px;border-radius:9px;background:#f8fafc;border:2px dashed #cbd5e1;opacity:0.45;">
+         <div id="srT" style="font-size:9.5px;font-weight:900;color:#64748b;">Skills（待機中）</div>
+         <div style="font-size:8.5px;color:#334155;margin-top:4px;line-height:1.45;">SKILL.md<br/>・GIF図鑑手順<br/>・特定タスク型</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const on = t >= 0.45;
+      const box = document.getElementById('srBox');
+      const ttl = document.getElementById('srT');
+      box.style.opacity = on ? '1' : '0.45';
+      box.style.borderStyle = on ? 'solid' : 'dashed';
+      box.style.borderColor = on ? '#10b981' : '#cbd5e1';
+      box.style.background = on ? '#ecfdf5' : '#f8fafc';
+      ttl.textContent = on ? 'Skills（該当時に読込 ✓）' : 'Skills（普段は読まない）';
+      ttl.style.color = on ? '#065f46' : '#64748b';
+      applyPill(top, on ? 'ok' : 'info', on ? '該当依頼のときだけ Skill を開く' : '普段は薄い Rules だけ常駐');
+      applyPill(bot, 'ok', '記憶枠を節約しつつ専門手順を正確に実行');
+    }
   ),
 
   'structured-output': () => mockScene(
@@ -357,12 +430,23 @@ const DEMOS = {
     }
   ),
 
-  'hallucination-grounding': () => flowScene(
-    [{ img: A.ai, label: 'AI 回答' }, { img: A.docs, label: '一次資料・実測' }, { img: A.shield, label: '裏取り済' }],
-    [
-      { tEnd: 0.44, top: 'NG：ハルシネーション（推測創作）', bot: '根拠を見ずに「たぶん5年」と創作してしまう', tone: 'bad', activeNodes: [0], orbFrom: 0, orbTo: 1, bounce: true },
-      { tEnd: 1.00, top: 'OK：グラウンディング（事実裏付け）', bot: '公式HP・実ファイルを確認してから回答', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'hallucination-grounding': () => mockScene(
+    `<div id="hgCard" style="padding:9px 11px;border-radius:9px;border:1.5px solid #cbd5e1;font-size:10.5px;line-height:1.55;"></div>`,
+    (t, top, bot) => {
+      const c = document.getElementById('hgCard');
+      const ok = t >= 0.48;
+      if (!ok) {
+        applyPill(top, 'bad', 'NG：ハルシネーション（根拠なく創作）');
+        applyPill(bot, 'bad', '知らないこともそれっぽく答えてしまう');
+        c.style.borderColor = '#ef4444'; c.style.background = '#fef2f2';
+        c.innerHTML = '<div style="font-weight:900;color:#991b1b;">AI：「保証はたぶん5年です」</div><div style="font-size:9px;color:#b91c1c;margin-top:4px;">✕ 公式HPもDBも見ずに推測で回答</div>';
+      } else {
+        applyPill(top, 'ok', 'OK：グラウンディング（一次資料で裏取り）');
+        applyPill(bot, 'ok', '実ファイル・公式URLを確認してから回答');
+        c.style.borderColor = '#10b981'; c.style.background = '#ecfdf5';
+        c.innerHTML = '<div style="font-weight:900;color:#065f46;">AI：「公式HP準拠で保証1年です」</div><div style="font-size:9px;color:#047857;margin-top:4px;">✓ 根拠：priceページ確認済（推測ゼロ）</div>';
+      }
+    }
   ),
 
   // ===== Git / GitHub (6) =====
@@ -528,21 +612,54 @@ const DEMOS = {
     ]
   ),
 
-  'cf-d1-kv-r2': () => flowScene(
-    [{ img: A.db, label: 'D1（SQL表）' }, { img: A.locker, label: 'KV（高速設定）' }, { img: A.safe, label: 'R2（画像・PDF）' }],
-    [
-      { tEnd: 0.34, top: '① D1：検索・集計する表データ', bot: '明細・予約・履歴などSQLで扱うデータ', tone: 'info', activeNodes: [0], orbFrom: 0, orbTo: 0 },
-      { tEnd: 0.67, top: '② KV：フラグ・キャッシュ', bot: '世界中で超高速に読む設定値やスイッチ', tone: 'ok', activeNodes: [1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: '③ R2：画像・PDF・大容量', bot: '転送料無料でファイル保管に最適', tone: 'warn', activeNodes: [2], orbFrom: 1, orbTo: 2 },
-    ]
+  'cf-d1-kv-r2': () => mockScene(
+    `<div style="display:flex;gap:6px;">
+       <div id="dk0" style="flex:1;padding:7px 5px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:11px;font-weight:900;color:#0369a1;">D1</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;background:#ffffff;border:1px solid #e2e8f0;border-radius:4px;padding:3px;">id | name<br/>1 | 予約A</div>
+       </div>
+       <div id="dk1" style="flex:1;padding:7px 5px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:11px;font-weight:900;color:#065f46;">KV</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;background:#ffffff;border:1px solid #e2e8f0;border-radius:4px;padding:3px;">flag: ON<br/>超高速読取</div>
+       </div>
+       <div id="dk2" style="flex:1;padding:7px 5px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:11px;font-weight:900;color:#b45309;">R2</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;background:#ffffff;border:1px solid #e2e8f0;border-radius:4px;padding:3px;">photo.jpg<br/>manual.pdf</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      const tones = ['info', 'ok', 'warn'];
+      const cols = ['#0ea5e9', '#10b981', '#f59e0b'];
+      const tops = ['① D1：SQL表データ（検索・集計）', '② KV：設定フラグ（世界中で爆速読取）', '③ R2：画像・PDF（大容量ファイル保管）'];
+      [0, 1, 2].forEach((i) => {
+        const el = document.getElementById(`dk${i}`);
+        el.style.borderColor = i === idx ? cols[i] : '#cbd5e1';
+        el.style.transform = i === idx ? 'translateY(-3px) scale(1.03)' : 'none';
+      });
+      applyPill(top, tones[idx], tops[idx]);
+      applyPill(bot, tones[idx], 'データの種類に合わせて3ストレージを使い分け');
+    }
   ),
 
-  'cf-cache-headers': () => flowScene(
-    [{ img: A.laptop, label: 'ブラウザ' }, { img: A.cloud, label: 'エッジキャッシュ' }, { img: A.padlock, label: '機密（no-store）' }],
-    [
-      { tEnd: 0.48, top: '公開画像・CSS：キャッシュで爆速', bot: 'エッジに一時記憶して2回目以降は即表示', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: '管理画面・API：no-store で残さない', bot: '端末にもエッジにも記憶させず常に最新・安全', tone: 'bad', activeNodes: [0, 2], orbFrom: 0, orbTo: 2 },
-    ]
+  'cf-cache-headers': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:7px;">
+       <div id="ch0" style="padding:7px 9px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;display:flex;justify-content:space-between;align-items:center;">
+         <span style="font-size:9.5px;font-weight:900;color:#0369a1;">公開画像 / CSS</span>
+         <span style="font-size:9px;font-weight:900;padding:2px 7px;border-radius:999px;background:#0ea5e9;color:#ffffff;">CACHE HIT 5ms</span>
+       </div>
+       <div id="ch1" style="padding:7px 9px;border-radius:8px;background:#fef2f2;border:1.5px solid #ef4444;display:flex;justify-content:space-between;align-items:center;">
+         <span style="font-size:9.5px;font-weight:900;color:#991b1b;">管理画面 / 個人情報</span>
+         <span style="font-size:9px;font-weight:900;padding:2px 7px;border-radius:999px;background:#ef4444;color:#ffffff;">no-store 厳守</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const pub = t < 0.5;
+      document.getElementById('ch0').style.opacity = pub ? '1' : '0.35';
+      document.getElementById('ch1').style.opacity = pub ? '0.35' : '1';
+      applyPill(top, pub ? 'info' : 'bad', pub ? '公開素材：エッジキャッシュで爆速' : '機密画面：no-store で一切残さない');
+      applyPill(bot, pub ? 'info' : 'bad', pub ? '2回目以降は最寄り拠点から即返却' : '端末・エッジに保存禁止＋毎回最新を取得');
+    }
   ),
 
   'cf-dns-proxy': () => flowScene(
@@ -729,12 +846,40 @@ const DEMOS = {
   ),
 
   // ===== Auth / Security / Network (6) =====
-  'auth-authn-authz': () => flowScene(
-    [{ img: A.laptop, label: 'ユーザー' }, { img: A.padlock, label: '① 認証(誰？)' }, { img: A.shield, label: '② 認可(権限)' }],
-    [
-      { tEnd: 0.48, top: 'Step 1 / 2  認証 (AuthN)：本人確認', bot: '未ログインは 401 で入り口を閉じる', tone: 'info', activeNodes: [0, 1], orbFrom: 0, orbTo: 1 },
-      { tEnd: 1.00, top: 'Step 2 / 2  認可 (AuthZ)：権限判定', bot: 'ロール外は 403 で遮断（fail-closed）', tone: 'ok', activeNodes: [1, 2], orbFrom: 1, orbTo: 2 },
-    ]
+  'auth-authn-authz': () => mockScene(
+    `<div style="display:flex;gap:8px;">
+       <div id="aa0" style="flex:1;padding:8px;border-radius:9px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#0369a1;">① 認証 (AuthN)</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;">あなたは誰？</div>
+         <div id="aa0s" style="font-size:9px;font-weight:900;margin-top:4px;"></div>
+       </div>
+       <div id="aa1" style="flex:1;padding:8px;border-radius:9px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+         <div style="font-size:9.5px;font-weight:900;color:#065f46;">② 認可 (AuthZ)</div>
+         <div style="font-size:8.5px;color:#475569;margin-top:4px;">何ができる？</div>
+         <div id="aa1s" style="font-size:9px;font-weight:900;margin-top:4px;"></div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const s = t < 0.34 ? 0 : t < 0.67 ? 1 : 2;
+      const a0 = document.getElementById('aa0'), s0 = document.getElementById('aa0s');
+      const a1 = document.getElementById('aa1'), s1 = document.getElementById('aa1s');
+      if (s === 0) {
+        a0.style.borderColor = '#ef4444'; a1.style.borderColor = '#cbd5e1';
+        s0.textContent = '✕ 未ログイン (401)'; s0.style.color = '#b91c1c'; s1.textContent = '—'; s1.style.color = '#94a3b8';
+        applyPill(top, 'bad', '① 認証失敗：401 Unauthorized');
+        applyPill(bot, 'bad', '誰か分からない通信は入口で止める');
+      } else if (s === 1) {
+        a0.style.borderColor = '#10b981'; a1.style.borderColor = '#ef4444';
+        s0.textContent = '✓ 本人OK (一般)'; s0.style.color = '#15803d'; s1.textContent = '✕ 権限外 (403)'; s1.style.color = '#b91c1c';
+        applyPill(top, 'warn', '② 認可失敗：403 Forbidden');
+        applyPill(bot, 'warn', 'ログインできても管理画面は権限外なら遮断');
+      } else {
+        a0.style.borderColor = '#10b981'; a1.style.borderColor = '#10b981';
+        s0.textContent = '✓ 本人OK (管理)'; s0.style.color = '#15803d'; s1.textContent = '✓ 権限OK (200)'; s1.style.color = '#15803d';
+        applyPill(top, 'ok', '✓ 認証＋認可の2段階クリア (200 OK)');
+        applyPill(bot, 'ok', 'ログイン確認とロール判定を両方サーバーで行う');
+      }
+    }
   ),
 
   'auth-tokens': () => flowScene(
@@ -769,12 +914,30 @@ const DEMOS = {
     ]
   ),
 
-  'net-rate-limit': () => flowScene(
-    [{ img: A.laptop, label: '大量リクエスト' }, { img: A.shield, label: '上限ゲート' }, { img: A.server, label: 'サーバー保護' }],
-    [
-      { tEnd: 0.48, top: '上限内（1〜5回目）→ 200 OK', bot: '通常の利用者はスムーズに通過', tone: 'ok', activeNodes: [0, 1, 2], orbFrom: 0, orbTo: 2 },
-      { tEnd: 1.00, top: '上限超過（6回目）→ 429 で自動遮断', bot: 'サーバーダウンや総当たり攻撃を防ぐ', tone: 'bad', activeNodes: [0, 1], orbFrom: 0, orbTo: 1, bounce: true },
-    ]
+  'net-rate-limit': () => mockScene(
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;">
+       <div style="display:flex;gap:6px;">
+         ${[1,2,3,4,5,6].map(n => `<div id="rl${n}" style="width:34px;height:34px;border-radius:8px;background:#f1f5f9;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#64748b;">${n}</div>`).join('')}
+       </div>
+       <div style="font-size:9.5px;font-weight:800;color:#64748b;">上限：5回 / 分（超過で自動遮断）</div>
+     </div>`,
+    (t, top, bot) => {
+      const cur = Math.min(6, Math.floor(t * 6) + 1);
+      for (let n = 1; n <= 6; n++) {
+        const el = document.getElementById(`rl${n}`);
+        if (n <= cur) {
+          const over = n > 5;
+          el.style.background = over ? '#fee2e2' : '#dcfce7';
+          el.style.borderColor = over ? '#ef4444' : '#10b981';
+          el.style.color = over ? '#b91c1c' : '#15803d';
+        } else {
+          el.style.background = '#f1f5f9'; el.style.borderColor = '#cbd5e1'; el.style.color = '#94a3b8';
+        }
+      }
+      const blocked = cur > 5;
+      applyPill(top, blocked ? 'bad' : 'ok', blocked ? '✕ 6回目：429 Too Many Requests' : `✓ ${cur}回目 / 5回（200 OK）`);
+      applyPill(bot, blocked ? 'bad' : 'ok', blocked ? '上限超過を自動ブロックしてサーバー保護' : '通常ペースの利用者はスムーズに通過');
+    }
   ),
 
   // ===== UI/UX Principles (6) — Clean Light Mock State-Diff =====
