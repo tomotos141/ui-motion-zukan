@@ -23,6 +23,26 @@
     {
       "id": "marketing",
       "label": "マーケ・LP設計"
+    },
+    {
+      "id": "ai",
+      "label": "AI・LLM・エージェント"
+    },
+    {
+      "id": "git",
+      "label": "Git / GitHub"
+    },
+    {
+      "id": "cloudflare",
+      "label": "Cloudflare"
+    },
+    {
+      "id": "db",
+      "label": "DB・SQL"
+    },
+    {
+      "id": "security",
+      "label": "認証・認可・通信"
     }
   ],
   "items": [
@@ -792,6 +812,518 @@
         "PASONA",
         "ストーリー",
         "コピーライティング"
+      ]
+    },
+    {
+      "id": "rag",
+      "category": "ai",
+      "name": "RAG（検索拡張生成）",
+      "enName": "Retrieval-Augmented Generation",
+      "summary": "AIが回答を作る前に社内資料やDBから関連箇所を検索して読み込み、その根拠をもとに答える仕組み。",
+      "whenToUse": "学習データにない院内ルールや最新マニュアルを正確に答えさせたいとき",
+      "prompt": "院内マニュアルを根拠に答えるRAG構成にして、該当文書が見つからないときは推測せず「記載なし」と返させて",
+      "tags": [
+        "AI",
+        "RAG",
+        "検索",
+        "社内知識",
+        "根拠"
+      ]
+    },
+    {
+      "id": "mcp",
+      "category": "ai",
+      "name": "MCP（外部ツール接続規格）",
+      "enName": "Model Context Protocol",
+      "summary": "AIと外部サービス（Notion・GitHub・DBなど）をUSB-Cのように共通規格でつなぎ、読み書きできるようにする仕組み。",
+      "whenToUse": "AIから社内ツールやクラウドのデータを安全に取得・操作させたいとき",
+      "prompt": "MCPサーバー経由でNotionとGitHubのデータを直接参照できるようにして、コピペの手間をなくして",
+      "tags": [
+        "AI",
+        "MCP",
+        "連携",
+        "ツール",
+        "USB-C"
+      ]
+    },
+    {
+      "id": "agent-loop",
+      "category": "ai",
+      "name": "AIエージェント（自律ループ）",
+      "enName": "Agentic Loop",
+      "summary": "1回返事して終わりではなく、「計画→ツール実行→結果確認→修正」をゴール達成まで自律的に回す動き。",
+      "whenToUse": "調査・実装・テスト・修正まで一連の作業をまとめて任せたいとき",
+      "prompt": "単発のコード提案ではなく、実装→テスト実行→エラー修正→完了確認までエージェントループで完走させて",
+      "tags": [
+        "AI",
+        "エージェント",
+        "自律",
+        "ツール実行",
+        "ループ"
+      ]
+    },
+    {
+      "id": "subagent",
+      "category": "ai",
+      "name": "サブエージェント（分業・並列）",
+      "enName": "Subagent Delegation",
+      "summary": "重い調査・画像生成・独立レビューを子AIに任せて並列実行し、親AIの会話履歴を汚さず要約だけ受け取る手法。",
+      "whenToUse": "大量ファイルの調査や、実装と独立レビューを役割分離して進めたいとき",
+      "prompt": "重い調査と最終レビューは別コンテキストのサブエージェントへ委譲し、メイン会話には要点だけ戻して",
+      "tags": [
+        "AI",
+        "サブエージェント",
+        "並列",
+        "分業",
+        "レビュー"
+      ]
+    },
+    {
+      "id": "context-window",
+      "category": "ai",
+      "name": "コンテキストウィンドウ",
+      "enName": "Context Window",
+      "summary": "AIが一度の会話で覚えていられる入力＋出力の上限枠。溢れると前の指示を忘れるため要約や分離で守る。",
+      "whenToUse": "長い作業でAIの精度が落ちてきた・前提を忘れ始めたと感じたとき",
+      "prompt": "コンテキストウィンドウを圧迫しないよう、長文ログは要約だけ残し、別タスクは新しい会話やサブエージェントに分離して",
+      "tags": [
+        "AI",
+        "コンテキスト",
+        "トークン",
+        "記憶容量",
+        "コンパクション"
+      ]
+    },
+    {
+      "id": "skills-rules",
+      "category": "ai",
+      "name": "Rules と Skills の使い分け",
+      "enName": "Rules vs Skills",
+      "summary": "毎回必ず守る憲法はRules（AGENTS.md）に薄く置き、特定作業の詳しい手順はSkillsに置いて必要な時だけ読む設計。",
+      "whenToUse": "プロンプトが肥大化して重くなった・同じ手順を何度も説明したくないとき",
+      "prompt": "常時守る禁止事項だけAGENTS.md（Rules）に残し、定型ワークフローは必要な時だけ読むSkillに切り出して",
+      "tags": [
+        "AI",
+        "Skill",
+        "AGENTS.md",
+        "プロンプト設計",
+        "標準化"
+      ]
+    },
+    {
+      "id": "structured-output",
+      "category": "ai",
+      "name": "構造化出力（JSON / Schema）",
+      "enName": "Structured Output",
+      "summary": "AIの返答を自由な文章ではなく決まったJSONスキーマに縛ることで、アプリやDBへエラーなく自動連携する技法。",
+      "whenToUse": "AIの分類・抽出結果をそのままスプレッドシートやシステムへ流し込みたいとき",
+      "prompt": "AIの応答は構造化出力（JSON Schema）で固定し、判定・理由・信頼度の3項目だけを機械的にパースできるようにして",
+      "tags": [
+        "AI",
+        "JSON",
+        "スキーマ",
+        "自動化",
+        "API"
+      ]
+    },
+    {
+      "id": "hallucination-grounding",
+      "category": "ai",
+      "name": "ハルシネーション＆グラウンディング",
+      "enName": "Hallucination & Grounding",
+      "summary": "知らないことをもっともそうに創作する（ハルシネーション）を防ぎ、一次資料や実測結果に裏付け（グラウンディング）させる原則。",
+      "whenToUse": "医療情報・料金・仕様など、1文字の嘘も許されない業務でAIを使うとき",
+      "prompt": "ハルシネーション防止のため、必ず一次資料（公式HP・DB・実ファイル）でグラウンディングし、根拠URLか行番号を添えて",
+      "tags": [
+        "AI",
+        "ハルシネーション",
+        "グラウンディング",
+        "事実確認",
+        "信頼性"
+      ]
+    },
+    {
+      "id": "git-branch-pr",
+      "category": "git",
+      "name": "ブランチ & PR（プルリクエスト）",
+      "enName": "Branch & Pull Request",
+      "summary": "本番の main を直接いじらず作業用ブランチを切って変更し、PRでレビュー・テストを通してから合流する安全な手順。",
+      "whenToUse": "本番コードを壊さずに機能追加や修正を進めたいとき",
+      "prompt": "mainへ直接コミットせず、専用ブランチを切って修正し、テスト通過後にPRを作って",
+      "tags": [
+        "Git",
+        "GitHub",
+        "ブランチ",
+        "PR",
+        "レビュー"
+      ]
+    },
+    {
+      "id": "git-worktree",
+      "category": "git",
+      "name": "Git Worktree（作業フォルダ分離）",
+      "enName": "Git Worktree",
+      "summary": "同じリポジトリを別フォルダに展開して、複数ブランチを切り替えずに同時並列で作業できる仕組み。",
+      "whenToUse": "AIエージェントや別タスクを同時進行させても互いの変更が混ざらないようにしたいとき",
+      "prompt": "既存作業を汚さないよう git worktree で独立フォルダと専用ブランチを作ってから実装して",
+      "tags": [
+        "Git",
+        "worktree",
+        "並列作業",
+        "隔離",
+        "AI開発"
+      ]
+    },
+    {
+      "id": "git-squash-merge",
+      "category": "git",
+      "name": "Squash Merge（履歴を1本化）",
+      "enName": "Squash Merge",
+      "summary": "ブランチ内の細かい試行錯誤コミットを綺麗な1コミットにまとめて main へ合流させるマージ方法。",
+      "whenToUse": "mainの履歴を機能単位でスッキリ保ち、あとから原因調査や戻しをしやすくしたいとき",
+      "prompt": "レビュー通過後、作業ブランチは squash merge で1コミットにまとめて main へ入れて",
+      "tags": [
+        "Git",
+        "マージ",
+        "squash",
+        "履歴整理",
+        "GitHub"
+      ]
+    },
+    {
+      "id": "git-conflict",
+      "category": "git",
+      "name": "マージコンフリクト（競合と解消）",
+      "enName": "Merge Conflict",
+      "summary": "同じファイルの同じ行を2つのブランチで別々に書き換えたときに起きる衝突。どちらを残すか選んで解決する。",
+      "whenToUse": "複数人や複数セッションで同時編集してマージできなくなったとき",
+      "prompt": "コンフリクト箇所の双方の意図を確認し、必要な変更を両方活かして解消してからテストを再実行して",
+      "tags": [
+        "Git",
+        "コンフリクト",
+        "競合",
+        "マージ",
+        "解消"
+      ]
+    },
+    {
+      "id": "git-revert-reset",
+      "category": "git",
+      "name": "Revert と Reset の違い",
+      "enName": "Revert vs Reset",
+      "summary": "Revertは「打ち消す新コミット」を足す安全な戻し方。Resetは履歴ごと消すため共有ブランチでは危険。",
+      "whenToUse": "本番や共有ブランチの変更を安全に取り消したいとき（迷ったら Revert）",
+      "prompt": "共有ブランチなので reset --hard は使わず、git revert で履歴を残したまま安全に取り消して",
+      "tags": [
+        "Git",
+        "revert",
+        "reset",
+        "取り消し",
+        "ロールバック"
+      ]
+    },
+    {
+      "id": "git-ci-actions",
+      "category": "git",
+      "name": "CI / GitHub Actions（自動検査）",
+      "enName": "CI / GitHub Actions",
+      "summary": "pushやPRをきっかけにテスト・Lint・ビルドを自動実行し、壊れたコードが本番に入るのを防ぐ門番。",
+      "whenToUse": "毎回手動でテストし忘れるのを防ぎ、マージ前に品質を自動保証したいとき",
+      "prompt": "PR作成時にユニットテストとLintを自動実行する GitHub Actions の CI ワークフローを追加して",
+      "tags": [
+        "GitHub",
+        "CI",
+        "Actions",
+        "自動テスト",
+        "自動化"
+      ]
+    },
+    {
+      "id": "cf-pages-workers",
+      "category": "cloudflare",
+      "name": "Cloudflare Pages / Workers",
+      "enName": "Edge Hosting & Compute",
+      "summary": "世界中のエッジ拠点から静的サイト（Pages）と軽量サーバー処理（Workers）をサーバー管理なしで爆速配信する仕組み。",
+      "whenToUse": "Webアプリやポータルを低コスト・高耐久・高速に公開したいとき",
+      "prompt": "フロントは Cloudflare Pages、API処理は Pages Functions / Workers で構成してエッジ配信して",
+      "tags": [
+        "Cloudflare",
+        "Pages",
+        "Workers",
+        "エッジ",
+        "サーバーレス"
+      ]
+    },
+    {
+      "id": "cf-access",
+      "category": "cloudflare",
+      "name": "Cloudflare Access（門番）",
+      "enName": "Zero Trust Access",
+      "summary": "アプリ本体の手前で本人確認（メールOTPやGoogle認証）を行い、許可されたメンバーだけ奥へ通すゼロトラスト門番。",
+      "whenToUse": "社内ツールや管理画面をインターネット上から安全に保護したいとき",
+      "prompt": "管理画面の手前に Cloudflare Access を置き、許可済みメール以外は本体へ到達させないで",
+      "tags": [
+        "Cloudflare",
+        "Access",
+        "Zero Trust",
+        "認証",
+        "社内ツール"
+      ]
+    },
+    {
+      "id": "cf-tunnel",
+      "category": "cloudflare",
+      "name": "Cloudflare Tunnel（安全な内向き接続）",
+      "enName": "Cloudflare Tunnel",
+      "summary": "社内PCやサーバーの外部ポートを一切開けず、内側からCloudflareへ安全な暗号トンネルを張って公開する仕組み。",
+      "whenToUse": "院内・社内サーバーのアプリをルーター開放なしで安全に外から使いたいとき",
+      "prompt": "ルーターのポート開放はせず、cloudflared を使った Cloudflare Tunnel 経由で安全に接続して",
+      "tags": [
+        "Cloudflare",
+        "Tunnel",
+        "cloudflared",
+        "ポート開放不要",
+        "セキュリティ"
+      ]
+    },
+    {
+      "id": "cf-d1-kv-r2",
+      "category": "cloudflare",
+      "name": "D1 / KV / R2 の使い分け",
+      "enName": "Cloudflare Storage Trio",
+      "summary": "SQLの表データ＝D1、高速な設定・キャッシュ＝KV、画像やPDFなど大容量ファイル＝R2と役割で使い分ける。",
+      "whenToUse": "Cloudflare上でデータをどこに保存すべきか迷ったとき",
+      "prompt": "検索・集計する明細はD1、フラグ設定はKV、添付ファイルはR2に分けて設計して",
+      "tags": [
+        "Cloudflare",
+        "D1",
+        "KV",
+        "R2",
+        "ストレージ"
+      ]
+    },
+    {
+      "id": "cf-cache-headers",
+      "category": "cloudflare",
+      "name": "エッジキャッシュ & no-store",
+      "enName": "Edge Cache vs no-store",
+      "summary": "公開画像やCSSはエッジにキャッシュして高速化し、個人情報や管理画面は Cache-Control: no-store で絶対に残さない。",
+      "whenToUse": "表示を速くしつつ、機密データや更新直後の画面が古いまま残る事故を防ぎたいとき",
+      "prompt": "公開アセットは短期キャッシュ、認証必須の管理ページとAPIには Cache-Control: no-store を設定して",
+      "tags": [
+        "Cloudflare",
+        "キャッシュ",
+        "no-store",
+        "_headers",
+        "高速化"
+      ]
+    },
+    {
+      "id": "cf-dns-proxy",
+      "category": "cloudflare",
+      "name": "DNS & プロキシ（オレンジ雲）",
+      "enName": "DNS & Orange-Cloud Proxy",
+      "summary": "ドメインの名前解決に加え、オレンジ雲プロキシ経由にすることでオリジンIPを隠しDDoSや不正アクセスをエッジで吸収する。",
+      "whenToUse": "独自ドメインを公開しつつ、裏側のサーバーIPを隠して守りたいとき",
+      "prompt": "DNSレコードはCloudflareプロキシ（オレンジ雲）経由にして、SSL/TLSとWAF保護を有効にして",
+      "tags": [
+        "Cloudflare",
+        "DNS",
+        "プロキシ",
+        "WAF",
+        "DDoS対策"
+      ]
+    },
+    {
+      "id": "db-pk-fk",
+      "category": "db",
+      "name": "主キー（PK）と外部キー（FK）",
+      "enName": "Primary Key & Foreign Key",
+      "summary": "1行を絶対に一意に特定する背番号（主キー）と、別テーブルの背番号を参照して関係をつなぐ紐（外部キー）。",
+      "whenToUse": "データの重複や「存在しないIDへの参照」を防いで表を設計したいとき",
+      "prompt": "各テーブルに主キー（id）を定義し、関連テーブルは外部キー制約で参照整合性を保って",
+      "tags": [
+        "DB",
+        "SQL",
+        "主キー",
+        "外部キー",
+        "テーブル設計"
+      ]
+    },
+    {
+      "id": "db-join",
+      "category": "db",
+      "name": "INNER JOIN と LEFT JOIN",
+      "enName": "INNER JOIN vs LEFT JOIN",
+      "summary": "両方の表に一致する行だけ残すのが INNER JOIN、左側の全行を残し一致がなければ空（NULL）にするのが LEFT JOIN。",
+      "whenToUse": "「未登録・0件の人も一覧から消したくない（LEFT）」か「一致だけ欲しい（INNER）」か選ぶとき",
+      "prompt": "未回答のメンバーも一覧から落ちないよう INNER JOIN ではなく LEFT JOIN で結合して",
+      "tags": [
+        "DB",
+        "SQL",
+        "JOIN",
+        "結合",
+        "NULL"
+      ]
+    },
+    {
+      "id": "db-index",
+      "category": "db",
+      "name": "インデックス（索引）",
+      "enName": "Database Index",
+      "summary": "本の巻末索引のように検索用の目次を作る仕組み。全件スキャン（データ増加で激重）から一発ジャンプへ変える。",
+      "whenToUse": "データが増えてから検索や一覧表示が急に遅くなったとき",
+      "prompt": "WHERE句とJOINで頻繁に使う列に適切なインデックスを張り、フルテーブルスキャンを避けて",
+      "tags": [
+        "DB",
+        "SQL",
+        "インデックス",
+        "高速化",
+        "パフォーマンス"
+      ]
+    },
+    {
+      "id": "db-n-plus-1",
+      "category": "db",
+      "name": "N+1 クエリ問題",
+      "enName": "N+1 Query Problem",
+      "summary": "一覧を1回取ったあと、ループ内で1件ずつ追加SQLをN回投げて激重になる典型事故。まとめて1〜2回で取るのが正解。",
+      "whenToUse": "一覧画面の表示件数が増えるほど極端に遅くなるとき（AI生成コードで最頻出）",
+      "prompt": "ループ内のSQL発行（N+1クエリ）を解消し、JOINまたはIN句で1〜2クエリにまとめて取得して",
+      "tags": [
+        "DB",
+        "SQL",
+        "N+1",
+        "パフォーマンス",
+        "アンチパターン"
+      ]
+    },
+    {
+      "id": "db-transaction",
+      "category": "db",
+      "name": "トランザクション（ACID）",
+      "enName": "Transaction (Commit / Rollback)",
+      "summary": "複数の更新（例: 在庫減算＋注文作成）を1セットとして扱い、途中で失敗したら全部元に戻す（ロールバック）安全装置。",
+      "whenToUse": "途中エラーで「お金だけ引かれて予約がない」ような中途半端な状態を防ぎたいとき",
+      "prompt": "複数テーブルの更新はトランザクションで囲み、途中失敗時は自動ロールバックして整合性を守って",
+      "tags": [
+        "DB",
+        "SQL",
+        "トランザクション",
+        "ACID",
+        "ロールバック"
+      ]
+    },
+    {
+      "id": "db-migration",
+      "category": "db",
+      "name": "マイグレーション（スキーマ変更）",
+      "enName": "Database Migration",
+      "summary": "テーブルや列の追加を連番のSQLファイルで管理する仕組み。本番の列・表削除はデータが消えるため特に慎重に行う。",
+      "whenToUse": "開発環境と本番環境のDB構造をズレなく安全に進化させたいとき",
+      "prompt": "既存の列やデータを消さない追加型のマイグレーションSQLを作成し、冪等に適用できるようにして",
+      "tags": [
+        "DB",
+        "マイグレーション",
+        "DDL",
+        "本番運用",
+        "安全設計"
+      ]
+    },
+    {
+      "id": "auth-authn-authz",
+      "category": "security",
+      "name": "認証（AuthN）と認可（AuthZ）",
+      "enName": "Authentication vs Authorization",
+      "summary": "「あなたは誰か」を確認するのが認証（ログイン）、「何をしてよいか」を判定するのが認可（管理者/一般の権限）。",
+      "whenToUse": "ログインできても権限外の画面やAPIは見せない fail-closed 設計にしたいとき",
+      "prompt": "認証（本人確認）と認可（ロール別の権限チェック）をサーバー側で両方実装し、権限外は403で閉じて",
+      "tags": [
+        "セキュリティ",
+        "認証",
+        "認可",
+        "権限",
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "auth-tokens",
+      "category": "security",
+      "name": "アクセストークン & リフレッシュトークン",
+      "enName": "Access & Refresh Token",
+      "summary": "毎回見せる短い期限の通行証（アクセストークン）と、期限切れ時に再発行する大事な親鍵（リフレッシュトークン）の2本立て。",
+      "whenToUse": "ログインの手間を減らしつつ、万が一トークンが漏れても被害を短時間で止めたいとき",
+      "prompt": "アクセストークンは短寿命にし、更新用のリフレッシュトークンは安全なサーバー側保管で分離して",
+      "tags": [
+        "セキュリティ",
+        "トークン",
+        "JWT",
+        "セッション",
+        "認証"
+      ]
+    },
+    {
+      "id": "auth-oauth",
+      "category": "security",
+      "name": "OAuth 2.0（パスワードを渡さない連携）",
+      "enName": "OAuth 2.0",
+      "summary": "Googleなどのパスワードを外部アプリに教えずに、「カレンダー閲覧だけ許可」など最小限の権限トークンだけ渡す仕組み。",
+      "whenToUse": "外部サービス連携でパスワード管理のリスクを避け、後から許可を取り消せるようにしたいとき",
+      "prompt": "パスワード保存はせず OAuth 2.0 で最小スコープの許可トークンだけ取得する連携にして",
+      "tags": [
+        "セキュリティ",
+        "OAuth",
+        "API連携",
+        "最小権限",
+        "SSO"
+      ]
+    },
+    {
+      "id": "net-https-tls",
+      "category": "security",
+      "name": "HTTPS / TLS（通信の暗号化）",
+      "enName": "HTTPS / TLS Encryption",
+      "summary": "ブラウザとサーバー間の通信を暗号化し、公衆Wi-Fiなど途中で盗み見られても中身やパスワードが読めないようにする。",
+      "whenToUse": "すべてのWebサイト・APIで盗聴や改ざんを防ぎたいとき（HTTPのままはNG）",
+      "prompt": "外部通信はすべて HTTPS（TLS）に統一し、HTTPアクセスは自動でHTTPSへリダイレクトして",
+      "tags": [
+        "ネットワーク",
+        "HTTPS",
+        "TLS",
+        "暗号化",
+        "証明書"
+      ]
+    },
+    {
+      "id": "net-cors",
+      "category": "security",
+      "name": "CORS（別ドメインからのアクセス制御）",
+      "enName": "Cross-Origin Resource Sharing",
+      "summary": "悪意ある別サイトがブラウザ経由で勝手にAPIを叩くのを防ぐ仕組み。許可したオリジンだけをサーバー側で明示する。",
+      "whenToUse": "フロントとAPIのドメインが違うときにエラーが出た、または勝手な外部利用を防ぎたいとき",
+      "prompt": "CORSの許可オリジンにワイルドカード(*)は使わず、本番フロントの正規オリジンだけを明示許可して",
+      "tags": [
+        "ネットワーク",
+        "CORS",
+        "API",
+        "オリジン",
+        "セキュリティ"
+      ]
+    },
+    {
+      "id": "net-rate-limit",
+      "category": "security",
+      "name": "レート制限（Rate Limiting）",
+      "enName": "Rate Limiting (429)",
+      "summary": "短時間に大量のリクエストが来たとき一定回数で429エラーを返して止め、サーバー負荷やパスワード総当たり攻撃を防ぐ。",
+      "whenToUse": "ログイン画面・問い合わせフォーム・AI APIの課金暴走や攻撃を防ぎたいとき",
+      "prompt": "ログインとAI APIエンドポイントにIP/ユーザー単位のレート制限を入れ、超過時は429を返して",
+      "tags": [
+        "ネットワーク",
+        "レート制限",
+        "429",
+        "DDoS対策",
+        "API保護"
       ]
     }
   ]

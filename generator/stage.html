@@ -1563,6 +1563,786 @@ const DEMOS = {
         r.style.borderColor = i === active ? (i === 4 ? '#10b981' : '#38bdf8') : '#334155';
       });
     };
+  },
+
+  'rag': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div id="rg1" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1px solid #334155;text-align:center;font-size:10px;font-weight:800;color:#e2e8f0;">① 質問</div>
+          <span style="color:#64748b;">→</span>
+          <div id="rg2" style="flex:1.2;padding:10px 6px;border-radius:8px;background:#1e293b;border:1px solid #334155;text-align:center;font-size:10px;font-weight:800;color:#e2e8f0;">② 社内DB検索</div>
+          <span style="color:#64748b;">→</span>
+          <div id="rg3" style="flex:1.1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1px solid #334155;text-align:center;font-size:10px;font-weight:800;color:#e2e8f0;">③ 根拠つき回答</div>
+        </div>
+        <div id="rgNote" style="padding:8px 12px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:10.5px;color:#cbd5e1;text-align:center;"></div>
+      </div>`;
+    const els = ['rg1','rg2','rg3'].map(id => document.getElementById(id));
+    const note = document.getElementById('rgNote');
+    const msgs = ['質問を受け取る（例: 保証条件は？）', 'マニュアル・DBから該当箇所だけ抽出', '根拠文書をもとに正確に回答（推測なし）'];
+    return (t) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      els.forEach((e, i) => {
+        e.style.borderColor = i === idx ? (i === 2 ? '#10b981' : '#38bdf8') : '#334155';
+        e.style.background = i === idx ? '#0c4a6e' : '#1e293b';
+      });
+      note.textContent = msgs[idx];
+    };
+  },
+
+  'mcp': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <div style="padding:14px 12px;border-radius:10px;background:#0c4a6e;border:2px solid #38bdf8;font-size:12px;font-weight:900;color:#f8fafc;text-align:center;">AI<br/><span style="font-size:9px;color:#7dd3fc;">Host</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div id="mcpPlug" style="padding:5px 10px;border-radius:999px;background:#10b981;color:#0b1120;font-size:10px;font-weight:900;">MCP（共通口）</div>
+          <div style="font-size:9px;color:#94a3b8;">USB-Cのように接続</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div id="mc0" style="padding:6px 12px;border-radius:7px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#e2e8f0;">Notion</div>
+          <div id="mc1" style="padding:6px 12px;border-radius:7px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#e2e8f0;">GitHub</div>
+          <div id="mc2" style="padding:6px 12px;border-radius:7px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#e2e8f0;">DB / Drive</div>
+        </div>
+      </div>`;
+    const tools = ['mc0','mc1','mc2'].map(id => document.getElementById(id));
+    return (t) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      tools.forEach((el, i) => {
+        el.style.borderColor = i === idx ? '#10b981' : '#334155';
+        el.style.color = i === idx ? '#6ee7b7' : '#94a3b8';
+      });
+    };
+  },
+
+  'agent-loop': () => {
+    const labels = ['① 計画', '② ツール実行', '③ 結果検証', '④ 修正・完了'];
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:250px;">
+          ${labels.map((l, i) => `<div id="al${i}" style="padding:10px 8px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;text-align:center;font-size:11px;font-weight:800;color:#cbd5e1;">${l}</div>`).join('')}
+        </div>
+        <div id="alSub" style="font-size:10.5px;color:#38bdf8;font-weight:700;">ゴール達成まで自律的にループ</div>
+      </div>`;
+    const cells = labels.map((_, i) => document.getElementById(`al${i}`));
+    const sub = document.getElementById('alSub');
+    return (t) => {
+      const idx = Math.min(3, Math.floor(t * 4));
+      cells.forEach((c, i) => {
+        c.style.borderColor = i === idx ? (i === 3 ? '#10b981' : '#38bdf8') : '#334155';
+        c.style.background = i === idx ? '#0c4a6e' : '#1e293b';
+        c.style.color = i === idx ? '#f8fafc' : '#94a3b8';
+      });
+      sub.textContent = idx === 3 ? '✓ テスト通過を確認して完了！' : '自動で実行→確認→修正を回す';
+      sub.style.color = idx === 3 ? '#6ee7b7' : '#38bdf8';
+    };
+  },
+
+  'subagent': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+        <div id="saMain" style="padding:8px 18px;border-radius:9px;background:#0c4a6e;border:2px solid #38bdf8;font-size:11.5px;font-weight:900;color:#f8fafc;">親AI（指揮・統合）</div>
+        <div style="display:flex;gap:8px;width:296px;">
+          <div id="sa0" style="flex:1;padding:8px 4px;border-radius:8px;background:#1e293b;border:1px solid #334155;text-align:center;font-size:10px;font-weight:800;color:#cbd5e1;">子AI: 調査</div>
+          <div id="sa1" style="flex:1;padding:8px 4px;border-radius:8px;background:#1e293b;border:1px solid #334155;text-align:center;font-size:10px;font-weight:800;color:#cbd5e1;">子AI: 画像</div>
+          <div id="sa2" style="flex:1;padding:8px 4px;border-radius:8px;background:#1e293b;border:1px solid #334155;text-align:center;font-size:10px;font-weight:800;color:#cbd5e1;">子AI: レビュー</div>
+        </div>
+        <div id="saNote" style="font-size:10.5px;color:#94a3b8;">並列で分業 → 要約だけ親へ戻す</div>
+      </div>`;
+    const subs = ['sa0','sa1','sa2'].map(id => document.getElementById(id));
+    const note = document.getElementById('saNote');
+    return (t) => {
+      const done = t >= 0.65;
+      subs.forEach((el) => {
+        el.style.borderColor = done ? '#10b981' : '#38bdf8';
+        el.style.color = done ? '#6ee7b7' : '#f8fafc';
+      });
+      note.textContent = done ? '✓ 要約だけ戻して親の記憶を綺麗に保つ' : '3つの子AIが別枠で同時進行中...';
+      note.style.color = done ? '#6ee7b7' : '#38bdf8';
+    };
+  },
+
+  'context-window': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="cwTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div style="width:270px;height:28px;border-radius:8px;background:#1e293b;border:1px solid #334155;overflow:hidden;">
+          <div id="cwFill" style="height:100%;width:20%;background:#38bdf8;"></div>
+        </div>
+        <div id="cwSub" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const tag = document.getElementById('cwTag');
+    const fill = document.getElementById('cwFill');
+    const sub = document.getElementById('cwSub');
+    return (t) => {
+      if (t < 0.62) {
+        const pct = 25 + (t / 0.62) * 70;
+        fill.style.width = `${pct.toFixed(0)}%`;
+        const warn = pct > 78;
+        fill.style.background = warn ? '#ef4444' : '#38bdf8';
+        tag.textContent = warn ? '⚠ 上限接近（前の指示を忘れやすい）' : `使用中 ${pct.toFixed(0)}%`;
+        tag.style.background = warn ? '#7f1d1d' : '#1e293b';
+        tag.style.color = warn ? '#fecaca' : '#cbd5e1';
+        sub.textContent = warn ? 'ログが溜まりすぎ → 要約（Compact）が必要' : '会話・ファイル読み込みで枠が埋まる';
+      } else {
+        fill.style.width = '28%';
+        fill.style.background = '#10b981';
+        tag.textContent = '✓ 要約・分離でスッキリ回復 (28%)';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        sub.textContent = '要点を残して枠を空けると精度が戻る';
+      }
+    };
+  },
+
+  'skills-rules': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;align-items:center;justify-content:center;gap:12px;">
+        <div style="width:136px;padding:12px 10px;border-radius:10px;background:#1e293b;border:2px solid #38bdf8;">
+          <div style="font-size:11px;font-weight:900;color:#38bdf8;">Rules (AGENTS.md)</div>
+          <div style="font-size:9.5px;color:#cbd5e1;margin-top:6px;line-height:1.45;">毎回読む「憲法」<br/>・禁止事項<br/>・共通口調</div>
+        </div>
+        <div id="srSkill" style="width:136px;padding:12px 10px;border-radius:10px;background:#1e293b;border:2px dashed #475569;">
+          <div style="font-size:11px;font-weight:900;color:#6ee7b7;">Skills (SKILL.md)</div>
+          <div style="font-size:9.5px;color:#cbd5e1;margin-top:6px;line-height:1.45;">必要な時だけ読む<br/>・GIF図鑑手順<br/>・特定ツールの型</div>
+        </div>
+      </div>`;
+    const sk = document.getElementById('srSkill');
+    return (t) => {
+      const on = t >= 0.45;
+      sk.style.borderStyle = on ? 'solid' : 'dashed';
+      sk.style.borderColor = on ? '#10b981' : '#475569';
+      sk.style.opacity = on ? '1' : '0.45';
+      sk.style.transform = on ? 'scale(1.04)' : 'scale(1)';
+    };
+  },
+
+  'structured-output': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div id="soTag" style="font-size:10px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div id="soBox" style="width:280px;padding:10px 12px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-family:monospace;font-size:10.5px;line-height:1.5;color:#cbd5e1;"></div>
+      </div>`;
+    const tag = document.getElementById('soTag');
+    const box = document.getElementById('soBox');
+    return (t) => {
+      const ok = t >= 0.45;
+      if (!ok) {
+        tag.textContent = 'NG: 自由文章（プログラムで扱いにくい）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        box.style.borderColor = '#475569';
+        box.innerHTML = '「たぶん重要度は高めだと思います。<br/>担当はIT課でしょうか…」';
+      } else {
+        tag.textContent = 'OK: 構造化出力（JSONで自動連携）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        box.style.borderColor = '#10b981';
+        box.innerHTML = '{ "priority": "high",<br/>  "owner": "IT", "confidence": 0.96 }';
+      }
+    };
+  },
+
+  'hallucination-grounding': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="hgTag" style="font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:999px;"></div>
+        <div id="hgBox" style="width:280px;padding:10px 12px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;font-size:11px;line-height:1.5;color:#f8fafc;"></div>
+      </div>`;
+    const tag = document.getElementById('hgTag');
+    const box = document.getElementById('hgBox');
+    return (t) => {
+      const ok = t >= 0.46;
+      if (!ok) {
+        tag.textContent = 'NG: ハルシネーション（推測で創作）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        box.style.borderColor = '#ef4444';
+        box.innerHTML = '「保証はたぶん5年です」<br/><span style="font-size:9.5px;color:#fca5a5;">× 根拠を見ずにそれっぽく回答</span>';
+      } else {
+        tag.textContent = 'OK: グラウンディング（一次資料で裏取り）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        box.style.borderColor = '#10b981';
+        box.innerHTML = '「公式HP準拠で保証1年です」<br/><span style="font-size:9.5px;color:#6ee7b7;">✓ 実ファイル・公式URLを確認済み</span>';
+      }
+    };
+  },
+
+  'git-branch-pr': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;">
+        <svg width="300" height="120" viewBox="0 0 300 120">
+          <line x1="24" y1="88" x2="276" y2="88" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+          <path id="gbPath" d="M 60 88 C 85 88, 90 34, 120 34 L 185 34 C 215 34, 220 88, 245 88" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="88" r="7" fill="#94a3b8"/>
+          <circle id="gbFeat" cx="152" cy="34" r="7" fill="#38bdf8"/>
+          <circle id="gbMerge" cx="245" cy="88" r="8" fill="#10b981" opacity="0.25"/>
+          <text x="24" y="110" fill="#94a3b8" font-size="10" font-weight="700">main（本番）</text>
+          <text x="112" y="20" fill="#38bdf8" font-size="10" font-weight="800">feat ブランチ → PR</text>
+        </svg>
+        <div id="gbNote" style="font-size:10.5px;font-weight:800;color:#cbd5e1;"></div>
+      </div>`;
+    const feat = document.getElementById('gbFeat');
+    const merge = document.getElementById('gbMerge');
+    const note = document.getElementById('gbNote');
+    return (t) => {
+      if (t < 0.35) {
+        feat.setAttribute('opacity', '0.4'); merge.setAttribute('opacity', '0.2');
+        note.textContent = '① main から作業用ブランチを分岐'; note.style.color = '#cbd5e1';
+      } else if (t < 0.70) {
+        feat.setAttribute('opacity', '1'); merge.setAttribute('opacity', '0.3');
+        note.textContent = '② PRを作成してテスト・独立レビュー'; note.style.color = '#38bdf8';
+      } else {
+        feat.setAttribute('opacity', '1'); merge.setAttribute('opacity', '1');
+        note.textContent = '③ 問題なければ main へ安全に合流！'; note.style.color = '#6ee7b7';
+      }
+    };
+  },
+
+  'git-worktree': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="padding:5px 14px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:10.5px;font-weight:800;color:#94a3b8;">共有 .git（リポジトリ本体）</div>
+        <div style="display:flex;gap:8px;width:300px;">
+          <div id="wt0" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1.5px solid #38bdf8;text-align:center;font-size:10px;font-weight:800;color:#f8fafc;">folder-A<br/><span style="color:#38bdf8;font-size:9px;">main</span></div>
+          <div id="wt1" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1.5px solid #10b981;text-align:center;font-size:10px;font-weight:800;color:#f8fafc;">folder-B<br/><span style="color:#6ee7b7;font-size:9px;">feat/A</span></div>
+          <div id="wt2" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1.5px solid #a855f7;text-align:center;font-size:10px;font-weight:800;color:#f8fafc;">folder-C<br/><span style="color:#d8b4fe;font-size:9px;">feat/B</span></div>
+        </div>
+        <div style="font-size:10.5px;color:#cbd5e1;">別フォルダで同時並列作業（互いの変更が混ざらない）</div>
+      </div>`;
+    const cards = ['wt0','wt1','wt2'].map(id => document.getElementById(id));
+    return (t) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      cards.forEach((c, i) => { c.style.transform = i === idx ? 'translateY(-4px)' : 'translateY(0)'; });
+    };
+  },
+
+  'git-squash-merge': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+        <div id="sqTag" style="font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:999px;"></div>
+        <div id="sqRow" style="display:flex;align-items:center;gap:8px;height:42px;"></div>
+        <div id="sqSub" style="font-size:10.5px;color:#94a3b8;"></div>
+      </div>`;
+    const tag = document.getElementById('sqTag');
+    const row = document.getElementById('sqRow');
+    const sub = document.getElementById('sqSub');
+    return (t) => {
+      const merged = t >= 0.48;
+      if (!merged) {
+        tag.textContent = '作業ブランチ（細かい試行錯誤）';
+        tag.style.background = '#1e293b'; tag.style.color = '#cbd5e1';
+        row.innerHTML = ['wip','fix','typo','test'].map(w => `<div style="padding:7px 10px;border-radius:8px;background:#1e293b;border:1px solid #38bdf8;font-size:10px;font-weight:800;color:#38bdf8;">${w}</div>`).join('');
+        sub.textContent = '4つの細かいコミットを…';
+      } else {
+        tag.textContent = 'Squash Merge 後（main）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        row.innerHTML = '<div style="padding:9px 20px;border-radius:10px;background:#10b981;color:#0b1120;font-size:12px;font-weight:900;">feat: 新機能を追加 (#12)</div>';
+        sub.textContent = '綺麗な1コミットにまとめて合流！';
+      }
+    };
+  },
+
+  'git-conflict': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div id="cfTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div id="cfBox" style="width:280px;padding:10px 12px;border-radius:8px;background:#0f172a;border:1.5px solid #334155;font-family:monospace;font-size:10px;line-height:1.5;color:#e2e8f0;"></div>
+      </div>`;
+    const tag = document.getElementById('cfTag');
+    const box = document.getElementById('cfBox');
+    return (t) => {
+      const ok = t >= 0.5;
+      if (!ok) {
+        tag.textContent = '⚠ コンフリクト発生（同じ行を別編集）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        box.style.borderColor = '#ef4444';
+        box.innerHTML = '<span style="color:#f87171;">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span><br/>price = 110000<br/><span style="color:#94a3b8;">=======</span><br/>price = 120000<br/><span style="color:#38bdf8;">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feat/price</span>';
+      } else {
+        tag.textContent = '✓ 正しい内容を選んで解消';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        box.style.borderColor = '#10b981';
+        box.innerHTML = 'price = 110000  <span style="color:#6ee7b7;">// 確認して統一</span><br/><span style="color:#94a3b8;">→ テスト実行してコミット</span>';
+      }
+    };
+  },
+
+  'git-revert-reset': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+        <div id="rr1" style="padding:10px 12px;border-radius:9px;background:#1e293b;border:1.5px solid #10b981;">
+          <div style="font-size:11px;font-weight:900;color:#6ee7b7;">✓ git revert（安全・共有OK）</div>
+          <div style="font-size:10px;color:#cbd5e1;margin-top:4px;">A → B → <span style="color:#6ee7b7;font-weight:800;">Bを打消すC</span>（履歴を残す）</div>
+        </div>
+        <div id="rr2" style="padding:10px 12px;border-radius:9px;background:#1e293b;border:1.5px solid #ef4444;">
+          <div style="font-size:11px;font-weight:900;color:#fca5a5;">⚠ git reset --hard（履歴ごと消去）</div>
+          <div style="font-size:10px;color:#cbd5e1;margin-top:4px;">A → <span style="text-decoration:line-through;color:#f87171;">B</span>（共有ブランチでは事故の元）</div>
+        </div>
+      </div>`;
+    const r1 = document.getElementById('rr1');
+    const r2 = document.getElementById('rr2');
+    return (t) => {
+      const a = t < 0.5;
+      r1.style.opacity = a ? '1' : '0.4';
+      r2.style.opacity = a ? '0.4' : '1';
+    };
+  },
+
+  'git-ci-actions': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="font-size:11px;font-weight:800;color:#38bdf8;">GitHub Actions（自動チェック）</div>
+        <div style="width:260px;display:flex;flex-direction:column;gap:7px;">
+          <div id="ci0" style="padding:7px 12px;border-radius:7px;background:#1e293b;border:1px solid #334155;font-size:11px;font-weight:700;color:#cbd5e1;">1. Lint / 構文チェック</div>
+          <div id="ci1" style="padding:7px 12px;border-radius:7px;background:#1e293b;border:1px solid #334155;font-size:11px;font-weight:700;color:#cbd5e1;">2. ユニットテスト実行</div>
+          <div id="ci2" style="padding:7px 12px;border-radius:7px;background:#1e293b;border:1px solid #334155;font-size:11px;font-weight:700;color:#cbd5e1;">3. ビルド確認 → Merge許可</div>
+        </div>
+      </div>`;
+    const rows = ['ci0','ci1','ci2'].map(id => document.getElementById(id));
+    const labels = ['Lint / 構文チェック', 'ユニットテスト実行', 'ビルド確認 → Merge許可'];
+    return (t) => {
+      const done = Math.floor(t * 4);
+      rows.forEach((r, i) => {
+        const ok = i < done;
+        r.textContent = (ok ? '✓ ' : '⋯ ') + labels[i];
+        r.style.borderColor = ok ? '#10b981' : '#334155';
+        r.style.color = ok ? '#6ee7b7' : '#94a3b8';
+      });
+    };
+  },
+
+  'cf-pages-workers': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="padding:10px 12px;border-radius:9px;background:#1e293b;border:1px solid #334155;font-size:11px;font-weight:800;color:#f8fafc;">ユーザー</div>
+          <div id="cpArr" style="font-size:12px;font-weight:900;color:#f59e0b;">⚡ 最寄りエッジ</div>
+          <div id="cpEdge" style="padding:10px 12px;border-radius:9px;background:#451a03;border:2px solid #f59e0b;font-size:11px;font-weight:900;color:#fde68a;text-align:center;">Cloudflare<br/><span style="font-size:9px;">Pages / Workers</span></div>
+        </div>
+        <div id="cpNote" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const edge = document.getElementById('cpEdge');
+    const note = document.getElementById('cpNote');
+    return (t) => {
+      const fast = t >= 0.4;
+      edge.style.transform = fast ? 'scale(1.06)' : 'scale(1)';
+      note.textContent = fast ? '✓ 東京エッジから数msで即応答（サーバー管理不要）' : 'リクエストを一番近い拠点へルーティング…';
+    };
+  },
+
+  'cf-access': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="caReq" style="padding:7px 10px;border-radius:8px;font-size:10.5px;font-weight:900;"></div>
+          <div style="padding:12px 10px;border-radius:10px;background:#451a03;border:2px solid #f59e0b;font-size:10.5px;font-weight:900;color:#fde68a;text-align:center;">門番<br/>CF Access</div>
+          <div id="caApp" style="padding:10px 12px;border-radius:9px;background:#1e293b;border:1.5px solid #334155;font-size:10.5px;font-weight:800;color:#f8fafc;">管理アプリ</div>
+        </div>
+        <div id="caNote" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const req = document.getElementById('caReq');
+    const app = document.getElementById('caApp');
+    const note = document.getElementById('caNote');
+    return (t) => {
+      const ok = t >= 0.5;
+      if (!ok) {
+        req.textContent = '外部 ✕'; req.style.background = '#7f1d1d'; req.style.color = '#fecaca';
+        app.style.borderColor = '#334155';
+        note.textContent = '未許可アクセスは手前で302ブロック';
+      } else {
+        req.textContent = '本人 ✓'; req.style.background = '#064e3b'; req.style.color = '#6ee7b7';
+        app.style.borderColor = '#10b981';
+        note.textContent = '認証済みのメンバーだけ本体へ通過！';
+      }
+    };
+  },
+
+  'cf-tunnel': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="padding:10px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#f8fafc;">外部端末</div>
+          <div id="ctPipe" style="padding:6px 12px;border-radius:999px;background:#0c4a6e;border:1.5px solid #38bdf8;font-size:10px;font-weight:900;color:#7dd3fc;">◀ 暗号トンネル ▶</div>
+          <div style="padding:10px;border-radius:8px;background:#1e293b;border:1.5px solid #10b981;font-size:10px;font-weight:800;color:#6ee7b7;text-align:center;">社内PC<br/><span style="font-size:8.5px;color:#94a3b8;">ポート閉鎖</span></div>
+        </div>
+        <div style="font-size:10.5px;color:#cbd5e1;">ルーターに穴を開けず、内側から外へ安全接続</div>
+      </div>`;
+    const pipe = document.getElementById('ctPipe');
+    return (t) => {
+      const pulse = Math.sin(t * Math.PI * 2) * 0.5 + 0.5;
+      pipe.style.borderColor = pulse > 0.5 ? '#10b981' : '#38bdf8';
+    };
+  },
+
+  'cf-d1-kv-r2': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="font-size:10.5px;font-weight:800;color:#f59e0b;">Cloudflare 3大ストレージの使い分け</div>
+        <div style="display:flex;gap:8px;width:306px;">
+          <div id="st0" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;text-align:center;">
+            <div style="font-size:12px;font-weight:900;color:#38bdf8;">D1</div>
+            <div style="font-size:9px;color:#cbd5e1;margin-top:4px;">SQL表データ<br/>検索・集計</div>
+          </div>
+          <div id="st1" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;text-align:center;">
+            <div style="font-size:12px;font-weight:900;color:#6ee7b7;">KV</div>
+            <div style="font-size:9px;color:#cbd5e1;margin-top:4px;">設定・フラグ<br/>超高速読取</div>
+          </div>
+          <div id="st2" style="flex:1;padding:10px 6px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;text-align:center;">
+            <div style="font-size:12px;font-weight:900;color:#fbbf24;">R2</div>
+            <div style="font-size:9px;color:#cbd5e1;margin-top:4px;">画像・PDF<br/>大容量保管</div>
+          </div>
+        </div>
+      </div>`;
+    const boxes = ['st0','st1','st2'].map(id => document.getElementById(id));
+    const cols = ['#38bdf8','#10b981','#f59e0b'];
+    return (t) => {
+      const idx = Math.min(2, Math.floor(t * 3));
+      boxes.forEach((b, i) => {
+        b.style.borderColor = i === idx ? cols[i] : '#334155';
+        b.style.transform = i === idx ? 'translateY(-4px)' : 'translateY(0)';
+      });
+    };
+  },
+
+  'cf-cache-headers': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+        <div id="ch0" style="padding:10px 12px;border-radius:8px;background:#1e293b;border:1.5px solid #38bdf8;">
+          <div style="font-size:11px;font-weight:900;color:#38bdf8;">公開画像・CSS → キャッシュ活用</div>
+          <div style="font-size:9.5px;color:#cbd5e1;margin-top:3px;">エッジに記憶して2回目以降は爆速表示</div>
+        </div>
+        <div id="ch1" style="padding:10px 12px;border-radius:8px;background:#1e293b;border:1.5px solid #ef4444;">
+          <div style="font-size:11px;font-weight:900;color:#fca5a5;">管理画面・API → Cache-Control: no-store</div>
+          <div style="font-size:9.5px;color:#cbd5e1;margin-top:3px;">端末にもエッジにも残さず毎回最新・安全</div>
+        </div>
+      </div>`;
+    const c0 = document.getElementById('ch0');
+    const c1 = document.getElementById('ch1');
+    return (t) => {
+      const a = t < 0.5;
+      c0.style.opacity = a ? '1' : '0.4';
+      c1.style.opacity = a ? '0.4' : '1';
+    };
+  },
+
+  'cf-dns-proxy': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#f8fafc;">example.com</div>
+          <span style="color:#f59e0b;font-weight:900;">→</span>
+          <div id="dpCloud" style="padding:9px 12px;border-radius:999px;background:#f59e0b;color:#0b1120;font-size:10.5px;font-weight:900;">☁ オレンジ雲</div>
+          <span style="color:#10b981;font-weight:900;">→</span>
+          <div style="padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#94a3b8;">オリジン<br/>(IP非公開)</div>
+        </div>
+        <div style="font-size:10.5px;color:#cbd5e1;">攻撃をエッジで吸収し、裏サーバーのIPを隠す</div>
+      </div>`;
+    const cl = document.getElementById('dpCloud');
+    return (t) => {
+      cl.style.transform = t >= 0.4 && t < 0.8 ? 'scale(1.08)' : 'scale(1)';
+    };
+  },
+
+  'db-pk-fk': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <div style="width:128px;padding:10px;border-radius:8px;background:#1e293b;border:1.5px solid #38bdf8;">
+          <div style="font-size:10px;font-weight:900;color:#38bdf8;">users 表</div>
+          <div id="pkRow" style="margin-top:6px;padding:4px 6px;border-radius:5px;background:#0c4a6e;font-size:10px;color:#f8fafc;">🔑 id: <b>101</b> (PK)</div>
+        </div>
+        <div style="font-size:14px;color:#10b981;font-weight:900;">←</div>
+        <div style="width:136px;padding:10px;border-radius:8px;background:#1e293b;border:1.5px solid #10b981;">
+          <div style="font-size:10px;font-weight:900;color:#6ee7b7;">orders 表</div>
+          <div id="fkRow" style="margin-top:6px;padding:4px 6px;border-radius:5px;background:#064e3b;font-size:10px;color:#f8fafc;">🔗 user_id: <b>101</b> (FK)</div>
+        </div>
+      </div>`;
+    const pk = document.getElementById('pkRow');
+    const fk = document.getElementById('fkRow');
+    return (t) => {
+      const hi = t >= 0.4 && t < 0.85;
+      pk.style.transform = hi ? 'scale(1.05)' : 'scale(1)';
+      fk.style.transform = hi ? 'scale(1.05)' : 'scale(1)';
+    };
+  },
+
+  'db-join': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="jnTag" style="font-size:11px;font-weight:900;padding:3px 12px;border-radius:999px;"></div>
+        <div style="display:flex;gap:10px;width:270px;">
+          <div id="jnOut" style="flex:1;padding:10px 12px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:10.5px;line-height:1.6;color:#e2e8f0;"></div>
+        </div>
+      </div>`;
+    const tag = document.getElementById('jnTag');
+    const out = document.getElementById('jnOut');
+    return (t) => {
+      const left = t >= 0.5;
+      if (!left) {
+        tag.textContent = 'INNER JOIN（一致した行だけ残る）';
+        tag.style.background = '#0c4a6e'; tag.style.color = '#7dd3fc';
+        out.innerHTML = '✓ Aさん：予約あり<br/><span style="color:#64748b;text-decoration:line-through;">✕ Bさん：予約なし（消える）</span>';
+      } else {
+        tag.textContent = 'LEFT JOIN（左の全員を残す）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        out.innerHTML = '✓ Aさん：予約あり<br/>✓ Bさん：<span style="color:#fbbf24;">NULL（消えず残る）</span>';
+      }
+    };
+  },
+
+  'db-index': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="ixTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div style="width:270px;height:24px;border-radius:6px;background:#1e293b;border:1px solid #334155;overflow:hidden;">
+          <div id="ixBar" style="height:100%;width:0%;background:#ef4444;"></div>
+        </div>
+        <div id="ixSub" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const tag = document.getElementById('ixTag');
+    const bar = document.getElementById('ixBar');
+    const sub = document.getElementById('ixSub');
+    return (t) => {
+      if (t < 0.5) {
+        const p = (t / 0.5) * 100;
+        tag.textContent = 'INDEXなし：全件スキャン（10万行を順に確認）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        bar.style.width = `${p.toFixed(0)}%`; bar.style.background = '#ef4444';
+        sub.textContent = 'データが増えるほど検索が激重に…';
+      } else {
+        tag.textContent = 'INDEXあり：索引から一発ジャンプ！';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        bar.style.width = '100%'; bar.style.background = '#10b981';
+        sub.textContent = '数ミリ秒で目的の行へ直接到達';
+      }
+    };
+  },
+
+  'db-n-plus-1': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="npTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div id="npBox" style="width:280px;padding:10px 12px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-family:monospace;font-size:10px;line-height:1.5;color:#e2e8f0;"></div>
+      </div>`;
+    const tag = document.getElementById('npTag');
+    const box = document.getElementById('npBox');
+    return (t) => {
+      const ok = t >= 0.5;
+      if (!ok) {
+        tag.textContent = 'NG: N+1 クエリ（ループで101回発行）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        box.style.borderColor = '#ef4444';
+        box.innerHTML = '1回目: SELECT * FROM users<br/>2回目: SELECT ... WHERE id=1<br/>3回目: SELECT ... WHERE id=2 ...×100';
+      } else {
+        tag.textContent = 'OK: まとめ取得（わずか1〜2回で完了）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        box.style.borderColor = '#10b981';
+        box.innerHTML = 'SELECT * FROM orders<br/>WHERE user_id IN (1, 2, ... 100);<br/><span style="color:#6ee7b7;">→ 通信激減・爆速化！</span>';
+      }
+    };
+  },
+
+  'db-transaction': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="txTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div style="width:270px;padding:10px;border-radius:9px;border:1.5px dashed #38bdf8;background:#1e293b;display:flex;flex-direction:column;gap:6px;">
+          <div id="tx1" style="font-size:10.5px;font-weight:700;color:#e2e8f0;">① 在庫を -1 する</div>
+          <div id="tx2" style="font-size:10.5px;font-weight:700;color:#e2e8f0;">② 注文データを保存する</div>
+        </div>
+      </div>`;
+    const tag = document.getElementById('txTag');
+    const t1 = document.getElementById('tx1');
+    const t2 = document.getElementById('tx2');
+    return (t) => {
+      if (t < 0.5) {
+        tag.textContent = '途中エラー発生 → ROLLBACK（全部元に戻す）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        t1.textContent = '↩ ① 在庫 -1 を取り消し（元の数へ）'; t1.style.color = '#fca5a5';
+        t2.textContent = '✕ ② 注文保存が失敗'; t2.style.color = '#f87171';
+      } else {
+        tag.textContent = '両方成功 → COMMIT（まとめて確定）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        t1.textContent = '✓ ① 在庫を -1 する'; t1.style.color = '#6ee7b7';
+        t2.textContent = '✓ ② 注文データを保存する'; t2.style.color = '#6ee7b7';
+      }
+    };
+  },
+
+  'db-migration': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="font-size:10.5px;font-weight:800;color:#38bdf8;">マイグレーション履歴（追加型が基本）</div>
+        <div style="width:265px;display:flex;flex-direction:column;gap:6px;">
+          <div id="mg0" style="padding:6px 10px;border-radius:6px;background:#1e293b;border:1px solid #10b981;font-family:monospace;font-size:10px;color:#6ee7b7;">✓ 001_create_users.sql</div>
+          <div id="mg1" style="padding:6px 10px;border-radius:6px;background:#1e293b;border:1px solid #38bdf8;font-family:monospace;font-size:10px;color:#7dd3fc;">▶ 002_add_role_column.sql</div>
+          <div style="padding:6px 10px;border-radius:6px;background:#1e293b;border:1px dashed #ef4444;font-family:monospace;font-size:9.5px;color:#fca5a5;">⚠ DROP COLUMN は明示承認が必要</div>
+        </div>
+      </div>`;
+    const m1 = document.getElementById('mg1');
+    return (t) => {
+      const done = t >= 0.55;
+      m1.textContent = done ? '✓ 002_add_role_column.sql（適用済）' : '▶ 002_add_role_column.sql（適用中）';
+      m1.style.borderColor = done ? '#10b981' : '#38bdf8';
+      m1.style.color = done ? '#6ee7b7' : '#7dd3fc';
+    };
+  },
+
+  'auth-authn-authz': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="display:flex;gap:10px;width:292px;">
+          <div id="aa1" style="flex:1;padding:10px 8px;border-radius:9px;background:#1e293b;border:1.5px solid #38bdf8;text-align:center;">
+            <div style="font-size:11px;font-weight:900;color:#38bdf8;">① 認証 (AuthN)</div>
+            <div style="font-size:9.5px;color:#cbd5e1;margin-top:4px;">あなたは誰？<br/>ログイン確認</div>
+          </div>
+          <div id="aa2" style="flex:1;padding:10px 8px;border-radius:9px;background:#1e293b;border:1.5px solid #10b981;text-align:center;">
+            <div style="font-size:11px;font-weight:900;color:#6ee7b7;">② 認可 (AuthZ)</div>
+            <div style="font-size:9.5px;color:#cbd5e1;margin-top:4px;">何ができる？<br/>管理/一般の権限</div>
+          </div>
+        </div>
+        <div id="aaNote" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const a1 = document.getElementById('aa1');
+    const a2 = document.getElementById('aa2');
+    const note = document.getElementById('aaNote');
+    return (t) => {
+      if (t < 0.5) {
+        a1.style.opacity = '1'; a2.style.opacity = '0.35';
+        note.textContent = 'まず本人確認（401＝未認証）';
+      } else {
+        a1.style.opacity = '0.6'; a2.style.opacity = '1';
+        note.textContent = '次に権限判定（403＝権限なし）';
+      }
+    };
+  },
+
+  'auth-tokens': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="display:flex;gap:10px;width:296px;">
+          <div id="tk1" style="flex:1;padding:10px 8px;border-radius:9px;background:#1e293b;border:1.5px solid #38bdf8;text-align:center;">
+            <div style="font-size:10.5px;font-weight:900;color:#38bdf8;">アクセストークン</div>
+            <div style="font-size:9.5px;color:#cbd5e1;margin-top:4px;">短寿命の通行証<br/>毎回APIへ提示</div>
+          </div>
+          <div id="tk2" style="flex:1;padding:10px 8px;border-radius:9px;background:#1e293b;border:1.5px solid #f59e0b;text-align:center;">
+            <div style="font-size:10.5px;font-weight:900;color:#fbbf24;">リフレッシュトークン</div>
+            <div style="font-size:9.5px;color:#cbd5e1;margin-top:4px;">更新用の親鍵<br/>厳重に保管</div>
+          </div>
+        </div>
+        <div id="tkNote" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const tk1 = document.getElementById('tk1');
+    const tk2 = document.getElementById('tk2');
+    const note = document.getElementById('tkNote');
+    return (t) => {
+      if (t < 0.5) {
+        tk1.style.borderColor = '#38bdf8'; tk2.style.opacity = '0.45';
+        note.textContent = '普段は短い期限の通行証だけで通信';
+      } else {
+        tk1.style.borderColor = '#10b981'; tk2.style.opacity = '1';
+        note.textContent = '期限切れ時だけ親鍵で新しい通行証を再発行';
+      }
+    };
+  },
+
+  'auth-oauth': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="padding:10px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:10px;font-weight:800;color:#f8fafc;">連携アプリ</div>
+          <div id="oaMid" style="padding:5px 10px;border-radius:999px;font-size:10px;font-weight:900;"></div>
+          <div style="padding:10px;border-radius:8px;background:#1e293b;border:1.5px solid #38bdf8;font-size:10px;font-weight:800;color:#7dd3fc;">Google等</div>
+        </div>
+        <div id="oaNote" style="font-size:10.5px;color:#cbd5e1;"></div>
+      </div>`;
+    const mid = document.getElementById('oaMid');
+    const note = document.getElementById('oaNote');
+    return (t) => {
+      const ok = t >= 0.45;
+      if (!ok) {
+        mid.textContent = 'PW渡し ✕'; mid.style.background = '#7f1d1d'; mid.style.color = '#fecaca';
+        note.textContent = 'パスワードを他社アプリへ教えるのは危険';
+      } else {
+        mid.textContent = '許可証のみ ✓'; mid.style.background = '#064e3b'; mid.style.color = '#6ee7b7';
+        note.textContent = '必要な権限（スコープ）だけ安全に委譲！';
+      }
+    };
+  },
+
+  'net-https-tls': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="htTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div id="htData" style="width:270px;padding:10px 12px;border-radius:8px;background:#0f172a;border:1.5px solid #334155;font-family:monospace;font-size:11px;text-align:center;"></div>
+      </div>`;
+    const tag = document.getElementById('htTag');
+    const data = document.getElementById('htData');
+    return (t) => {
+      const ok = t >= 0.48;
+      if (!ok) {
+        tag.textContent = 'HTTP（平文：途中で丸見え）';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        data.style.borderColor = '#ef4444'; data.style.color = '#fca5a5';
+        data.textContent = 'password=secret123（盗聴リスク）';
+      } else {
+        tag.textContent = '🔒 HTTPS / TLS（暗号化通信）';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        data.style.borderColor = '#10b981'; data.style.color = '#6ee7b7';
+        data.textContent = '9f#k2!xQ8mP@vL...（解読不能）';
+      }
+    };
+  },
+
+  'net-cors': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="coTag" style="font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;"></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="coSrc" style="padding:8px 10px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;font-size:10px;font-weight:800;"></div>
+          <span style="color:#94a3b8;">→</span>
+          <div style="padding:8px 12px;border-radius:8px;background:#1e293b;border:1.5px solid #38bdf8;font-size:10px;font-weight:800;color:#7dd3fc;">自社 API</div>
+        </div>
+      </div>`;
+    const tag = document.getElementById('coTag');
+    const src = document.getElementById('coSrc');
+    return (t) => {
+      const ok = t >= 0.5;
+      if (!ok) {
+        tag.textContent = '✕ 未許可ドメイン → ブラウザが遮断';
+        tag.style.background = '#7f1d1d'; tag.style.color = '#fecaca';
+        src.textContent = 'evil.example'; src.style.borderColor = '#ef4444'; src.style.color = '#fca5a5';
+      } else {
+        tag.textContent = '✓ 許可オリジン → 正常に応答';
+        tag.style.background = '#064e3b'; tag.style.color = '#6ee7b7';
+        src.textContent = 'app.example'; src.style.borderColor = '#10b981'; src.style.color = '#6ee7b7';
+      }
+    };
+  },
+
+  'net-rate-limit': () => {
+    stage.innerHTML = `
+      <div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+        <div id="rlTag" style="font-size:11px;font-weight:900;padding:3px 12px;border-radius:999px;"></div>
+        <div style="display:flex;gap:6px;">
+          ${[1,2,3,4,5,6].map(n => `<div id="rl${n}" style="width:36px;height:36px;border-radius:8px;background:#1e293b;border:1.5px solid #334155;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#94a3b8;">${n}</div>`).join('')}
+        </div>
+        <div style="font-size:10px;color:#94a3b8;">上限 5回/分 を超えると 429 で自動防御</div>
+      </div>`;
+    const tag = document.getElementById('rlTag');
+    const cells = [1,2,3,4,5,6].map(n => document.getElementById(`rl${n}`));
+    return (t) => {
+      const cur = Math.min(6, Math.floor(t * 6) + 1);
+      cells.forEach((c, i) => {
+        const n = i + 1;
+        if (n <= cur) {
+          const blocked = n > 5;
+          c.style.background = blocked ? '#7f1d1d' : '#064e3b';
+          c.style.borderColor = blocked ? '#ef4444' : '#10b981';
+          c.style.color = blocked ? '#fecaca' : '#6ee7b7';
+        } else {
+          c.style.background = '#1e293b'; c.style.borderColor = '#334155'; c.style.color = '#64748b';
+        }
+      });
+      const over = cur > 5;
+      tag.textContent = over ? '✕ 6回目：429 Too Many Requests（遮断）' : `✓ ${cur}回目 / 上限5回（200 OK）`;
+      tag.style.background = over ? '#7f1d1d' : '#064e3b';
+      tag.style.color = over ? '#fecaca' : '#6ee7b7';
+    };
   }
 };
 
