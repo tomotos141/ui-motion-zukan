@@ -2434,6 +2434,256 @@ const DEMOS = {
       applyPill(bot, 'ok', '心理的安全性を保ち離職予兆を早期に拾う');
     }
   ),
+
+  // ===== Voice AI / Audio (7) =====
+  'voice-live-duplex': () => mockScene(
+    `<div style="position:relative;height:88px;">
+       <svg id="vldSvg" width="260" height="66" viewBox="0 0 260 66" style="display:block;"></svg>
+       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+         <span id="vldCam" style="font-size:8.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #86efac;">映像共有: LIVE</span>
+         <span style="font-size:8.5px;font-weight:800;color:#64748b;">GPT-Live / Gemini Live</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const x1 = 44, x2 = 252;
+      const xp = (r) => x1 + (x2 - x1) * r;
+      const px = xp(t);
+      const ph = t * Math.PI * 14;
+      const wv = (a, b, cy, amp, fr, p0) => {
+        if (b <= a + 2) return '';
+        let d = `M ${a.toFixed(1)} ${cy}`;
+        const n = Math.max(8, Math.floor((b - a) / 3));
+        for (let i = 0; i <= n; i++) {
+          const r = i / n;
+          const x = a + (b - a) * r;
+          const y = cy + Math.sin(r * fr + p0) * amp * Math.sin(r * Math.PI);
+          d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        return d;
+      };
+      const ov = t >= 0.34 && t <= 0.64;
+      document.getElementById('vldSvg').innerHTML = `
+        <text x="2" y="21" font-size="9.5" font-weight="800" fill="#475569">あなた</text>
+        <text x="2" y="51" font-size="9.5" font-weight="800" fill="#047857">AI</text>
+        <line x1="${x1}" y1="18" x2="${x2}" y2="18" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="${x1}" y1="48" x2="${x2}" y2="48" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+        <rect x="${xp(0.34)}" y="4" width="${xp(0.64) - xp(0.34)}" height="58" rx="6" fill="#10b981" fill-opacity="${ov ? 0.20 : 0.08}"/>
+        ${t > 0.34 ? `<rect x="${xp(0.34)}" y="8" width="${Math.max(4, xp(Math.min(0.64, t)) - xp(0.34))}" height="20" rx="5" fill="#e2e8f0" stroke="#64748b"/>
+          <path d="${wv(xp(0.34) + 3, xp(Math.min(0.64, t)) - 3, 18, 6, 10, ph)}" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>` : ''}
+        ${t > 0.04 ? `<rect x="${xp(0.04)}" y="38" width="${Math.max(4, xp(Math.min(0.96, t)) - xp(0.04))}" height="20" rx="5" fill="#d1fae5" stroke="#10b981"/>
+          <path d="${wv(xp(0.04) + 3, xp(Math.min(0.96, t)) - 3, 48, 6, 20, -ph)}" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round"/>` : ''}
+        <line x1="${px}" y1="3" x2="${px}" y2="63" stroke="#10b981" stroke-width="1.8"/>
+        <circle cx="${px}" cy="3" r="3" fill="#10b981"/>
+      `;
+      document.getElementById('vldCam').style.opacity = (0.7 + 0.3 * Math.sin(t * Math.PI * 6)).toFixed(2);
+      applyPill(top, ov ? 'ok' : 'info', ov ? '✓ 同時発話OK：聴きながら即座に反応' : '全二重（フルデュプレックス）＋映像共有');
+      applyPill(bot, 'ok', '割り込み・相槌が自然＆カメラ画面を見ながら相談');
+    }
+  ),
+
+  'voice-realtime-control': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:7px;">
+       <div style="display:flex;align-items:center;gap:4px;">
+         <div id="vrc0" style="flex:1;padding:6px 3px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+           <div style="font-size:9px;font-weight:900;color:#0369a1;">音声受信</div>
+           <div style="font-size:8px;color:#64748b;">VAD検知</div>
+         </div>
+         <span style="font-size:10px;color:#94a3b8;font-weight:900;">→</span>
+         <div id="vrc1" style="flex:1.15;padding:6px 3px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+           <div style="font-size:9px;font-weight:900;color:#b45309;">MCP / 関数</div>
+           <div id="vrc1s" style="font-size:8px;color:#64748b;">DB・予約照会</div>
+         </div>
+         <span style="font-size:10px;color:#94a3b8;font-weight:900;">→</span>
+         <div id="vrc2" style="flex:1;padding:6px 3px;border-radius:7px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:center;">
+           <div style="font-size:9px;font-weight:900;color:#047857;">音声返答</div>
+           <div style="font-size:8px;color:#64748b;">SIP/WebRTC</div>
+         </div>
+       </div>
+       <div style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;background:#f1f5f9;font-size:8.5px;font-weight:800;color:#334155;">
+         <span>単一セッション制御</span>
+         <span>OpenAI / Deepgram / ElevenLabs</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const idx = t < 0.30 ? 0 : t < 0.68 ? 1 : 2;
+      const bds = ['#0ea5e9', '#f59e0b', '#10b981'];
+      const bgs = ['#e0f2fe', '#fef3c7', '#dcfce7'];
+      [0, 1, 2].forEach((i) => {
+        const el = document.getElementById(`vrc${i}`);
+        el.style.borderColor = i === idx ? bds[i] : '#cbd5e1';
+        el.style.background = i === idx ? bgs[i] : '#f8fafc';
+        el.style.opacity = i === idx ? '1' : '0.45';
+      });
+      document.getElementById('vrc1s').textContent = idx === 1 ? '実行中…' : idx === 2 ? '結果取得 ✓' : 'DB・予約照会';
+      applyPill(top, ['info', 'warn', 'ok'][idx], [
+        '① 発話終了（VAD）を検知してイベント発火',
+        '② セッション内でMCP・業務APIを確実に実行',
+        '③ 確定データをもとに電話・アプリへ即返答'
+      ][idx]);
+      applyPill(bot, 'info', '電話(SIP)連携や細かなツール制御の業務ボット向き');
+    }
+  ),
+
+  'voice-live-translate': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:7px;">
+       <div style="display:flex;align-items:center;gap:6px;">
+         <div id="vltIn" style="flex:1;padding:6px 7px;border-radius:8px;background:#e0f2fe;border:1.5px solid #0ea5e9;">
+           <div style="font-size:8.5px;font-weight:900;color:#0369a1;">入力音声（JP）</div>
+           <div id="vltTxtA" style="font-size:9px;font-weight:800;color:#0f172a;margin-top:2px;">「こんにちは…」</div>
+         </div>
+         <div style="width:28px;height:28px;border-radius:999px;background:#0ea5e9;color:#ffffff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;">⇄</div>
+         <div id="vltOut" style="flex:1;padding:6px 7px;border-radius:8px;background:#dcfce7;border:1.5px solid #10b981;">
+           <div style="font-size:8.5px;font-weight:900;color:#047857;">同時出力（EN）</div>
+           <div id="vltTxtB" style="font-size:9px;font-weight:800;color:#0f172a;margin-top:2px;">"Hello..."</div>
+         </div>
+       </div>
+       <div style="height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+         <div id="vltBar" style="height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#10b981);"></div>
+       </div>
+       <div style="text-align:right;font-size:8.5px;font-weight:800;color:#64748b;">OpenAI Realtime Translate / Gemini Live</div>
+     </div>`,
+    (t, top, bot) => {
+      const step = Math.min(2, Math.floor(t * 3));
+      const jp = ['「こんにちは…」', '「明日の予約を…」', '「変更できますか？」'];
+      const en = ['"Hello..."', '"About tomorrow..."', '"Can I reschedule?"'];
+      document.getElementById('vltTxtA').textContent = jp[step];
+      document.getElementById('vltTxtB').textContent = en[step];
+      document.getElementById('vltBar').style.width = `${(t * 100).toFixed(0)}%`;
+      applyPill(top, step === 2 ? 'ok' : 'info', '話速に追従してストリーミング同時通訳');
+      applyPill(bot, 'ok', '話し終わりを待たず別言語の音声へ即変換');
+    }
+  ),
+
+  'voice-tts': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:7px;">
+       <div style="display:flex;align-items:center;gap:6px;">
+         <div id="vtsTx" style="flex:1;padding:6px 7px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;">
+           <div style="font-size:8.5px;font-weight:900;color:#475569;">台本テキスト</div>
+           <div style="font-size:8.5px;font-weight:800;color:#0f172a;margin-top:2px;">[穏やかに] ご案内します</div>
+         </div>
+         <span style="font-size:11px;font-weight:900;color:#0ea5e9;">→</span>
+         <div id="vtsAu" style="flex:1;padding:6px 7px;border-radius:8px;background:#dcfce7;border:1.5px solid #10b981;">
+           <div style="font-size:8.5px;font-weight:900;color:#047857;">音声出力 (WAV)</div>
+           <svg id="vtsWv" width="104" height="18" viewBox="0 0 104 18" style="display:block;margin-top:2px;"></svg>
+         </div>
+       </div>
+       <div style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;background:#f1f5f9;font-size:8px;font-weight:800;color:#334155;">
+         <span>ElevenLabs v4</span><span>Gemini / Chirp</span><span>OpenAI</span><span>Cartesia</span>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const synth = t >= 0.35;
+      const bars = 16;
+      let rects = '';
+      for (let i = 0; i < bars; i++) {
+        const h = synth ? 4 + Math.abs(Math.sin(t * Math.PI * 8 + i * 0.7)) * 12 : 3;
+        rects += `<rect x="${2 + i * 6.3}" y="${(18 - h) / 2}" width="3.8" height="${h.toFixed(1)}" rx="1.8" fill="${synth ? '#10b981' : '#94a3b8'}"/>`;
+      }
+      document.getElementById('vtsWv').innerHTML = rects;
+      document.getElementById('vtsTx').style.borderColor = synth ? '#cbd5e1' : '#0ea5e9';
+      document.getElementById('vtsAu').style.opacity = synth ? '1' : '0.45';
+      applyPill(top, synth ? 'ok' : 'info', synth ? '✓ 抑揚・息遣いつきで自然音声を合成' : '① 台本と感情トーンを指定して送信');
+      applyPill(bot, 'ok', '動画ナレーション・案内放送など一方向の読み上げ');
+    }
+  ),
+
+  'voice-design-clone': () => mockScene(
+    `<div style="display:flex;align-items:center;gap:6px;">
+       <div style="flex:1.25;display:flex;flex-direction:column;gap:5px;">
+         <div id="vdc0" style="padding:5px 7px;border-radius:7px;background:#e0f2fe;border:1.5px solid #0ea5e9;">
+           <div style="font-size:8.5px;font-weight:900;color:#0369a1;">A. Voice Design</div>
+           <div style="font-size:8px;color:#334155;">「穏やかで低め」記述で生成</div>
+         </div>
+         <div id="vdc1" style="padding:5px 7px;border-radius:7px;background:#fef3c7;border:1.5px solid #f59e0b;">
+           <div style="font-size:8.5px;font-weight:900;color:#b45309;">B. Voice Cloning</div>
+           <div style="font-size:8px;color:#334155;">同意済み録音から声質再現</div>
+         </div>
+       </div>
+       <span style="font-size:11px;font-weight:900;color:#10b981;">→</span>
+       <div id="vdcOut" style="flex:0.85;padding:9px 6px;border-radius:9px;background:#dcfce7;border:1.5px solid #10b981;text-align:center;">
+         <div style="font-size:9px;font-weight:900;color:#065f46;">独自ボイスID</div>
+         <div style="font-size:8px;font-weight:800;color:#047857;margin-top:3px;">登録＆再利用</div>
+         <div style="font-size:7.5px;color:#475569;margin-top:4px;">OpenAI / 11Labs<br/>Gemini</div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const mode = t < 0.45 ? 0 : t < 0.85 ? 1 : 2;
+      document.getElementById('vdc0').style.opacity = mode === 0 || mode === 2 ? '1' : '0.35';
+      document.getElementById('vdc1').style.opacity = mode === 1 || mode === 2 ? '1' : '0.35';
+      document.getElementById('vdcOut').style.transform = mode === 2 ? 'scale(1.04)' : 'scale(1)';
+      applyPill(top, ['info', 'warn', 'ok'][mode], [
+        'A. テキストの指示だけで新しい声を作る',
+        'B. 同意済みの短い録音から声質を再現',
+        '✓ 作成した声をID登録して繰り返し利用'
+      ][mode]);
+      applyPill(bot, 'ok', 'ブランドボイス統一（なりすまし禁止・AI明示必須）');
+    }
+  ),
+
+  'voice-streaming-stt': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:6px;">
+       <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-radius:7px;background:#e0f2fe;border:1px solid #7dd3fc;">
+         <span style="font-size:8.5px;font-weight:900;color:#0369a1;">音声ストリーム送信中</span>
+         <svg id="vstWv" width="96" height="14" viewBox="0 0 96 14"></svg>
+       </div>
+       <div style="padding:6px 8px;border-radius:8px;background:#f8fafc;border:1.5px solid #cbd5e1;min-height:42px;">
+         <span id="vstFix" style="font-size:9.5px;font-weight:900;color:#0f172a;"></span>
+         <span id="vstTmp" style="font-size:9.5px;font-weight:700;color:#94a3b8;"></span>
+       </div>
+       <div style="text-align:right;font-size:8px;font-weight:800;color:#64748b;">Realtime Whisper / Deepgram Nova / Google Chirp</div>
+     </div>`,
+    (t, top, bot) => {
+      const chunks = [
+        ['', 'あしたの…'],
+        ['明日の会議は ', 'じゅうじ…'],
+        ['明日の会議は 10時から ', 'かいし…'],
+        ['明日の会議は 10時から 開始します ✓', '']
+      ];
+      const idx = Math.min(3, Math.floor(t * 4));
+      document.getElementById('vstFix').textContent = chunks[idx][0];
+      document.getElementById('vstTmp').textContent = chunks[idx][1];
+      let bars = '';
+      for (let i = 0; i < 14; i++) {
+        const h = 3 + Math.abs(Math.sin(t * Math.PI * 10 + i * 0.8)) * 9;
+        bars += `<rect x="${2 + i * 6.6}" y="${(14 - h) / 2}" width="3.5" height="${h.toFixed(1)}" rx="1.5" fill="#0ea5e9"/>`;
+      }
+      document.getElementById('vstWv').innerHTML = bars;
+      applyPill(top, idx === 3 ? 'ok' : 'info', idx === 3 ? '✓ 発話と同時にリアルタイム確定' : '暫定（灰）→ 確定（黒）へ即座に文字化');
+      applyPill(bot, 'ok', '録音完了を待たない超低遅延のライブ文字起こし');
+    }
+  ),
+
+  'voice-s2s-vs-pipeline': () => mockScene(
+    `<div style="display:flex;flex-direction:column;gap:7px;">
+       <div id="vsp0" style="padding:5px 7px;border-radius:8px;background:#fef3c7;border:1.5px solid #f59e0b;">
+         <div style="display:flex;justify-content:space-between;font-size:8.5px;font-weight:900;color:#92400e;">
+           <span>パイプライン型（3段分業）</span><span>部品差し替え◎</span>
+         </div>
+         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:8px;font-weight:900;color:#0f172a;">
+           <span style="padding:2px 5px;border-radius:4px;background:#ffffff;border:1px solid #fcd34d;">STT</span>→
+           <span style="padding:2px 5px;border-radius:4px;background:#ffffff;border:1px solid #fcd34d;">LLM</span>→
+           <span style="padding:2px 5px;border-radius:4px;background:#ffffff;border:1px solid #fcd34d;">TTS</span>
+           <span style="font-size:7.5px;color:#78350f;">Deepgram+LLM+11Labs</span>
+         </div>
+       </div>
+       <div id="vsp1" style="padding:5px 7px;border-radius:8px;background:#dcfce7;border:1.5px solid #10b981;">
+         <div style="display:flex;justify-content:space-between;font-size:8.5px;font-weight:900;color:#065f46;">
+           <span>ネイティブ音声（S2S）</span><span>超低遅延・抑揚◎</span>
+         </div>
+         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:8px;font-weight:900;color:#0f172a;">
+           <span style="padding:2px 7px;border-radius:4px;background:#ffffff;border:1px solid #86efac;">音声 → 統合モデル → 音声</span>
+           <span style="font-size:7.5px;color:#047857;">GPT-Live / Gemini Live</span>
+         </div>
+       </div>
+     </div>`,
+    (t, top, bot) => {
+      const s2s = t >= 0.5;
+      document.getElementById('vsp0').style.opacity = s2s ? '0.38' : '1';
+      document.getElementById('vsp1').style.opacity = s2s ? '1' : '0.38';
+      applyPill(top, s2s ? 'ok' : 'warn', s2s ? 'S2S：文字を挟まず超低遅延＆感情そのまま' : 'パイプライン：各社ベストを自由に組み合わせ');
+      applyPill(bot, 'muted', '会話体験の自然さ＝S2S ／ 制御・最適化＝パイプライン');
+    }
+  ),
 };
 
 let currentRender = null;

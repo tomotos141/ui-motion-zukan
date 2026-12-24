@@ -29,6 +29,10 @@
       "label": "AI・LLM・エージェント"
     },
     {
+      "id": "voice",
+      "label": "音声AI・Voice"
+    },
+    {
       "id": "git",
       "label": "Git / GitHub"
     },
@@ -2218,6 +2222,135 @@
         "面談",
         "定着",
         "心理的安全性"
+      ]
+    },
+    {
+      "id": "voice-live-duplex",
+      "category": "voice",
+      "name": "全二重ライブ対話（Live）",
+      "enName": "Full-Duplex Live Voice",
+      "summary": "話しながら同時に聴き、相槌・割り込み・カメラや画面のライブ映像共有まで自然にこなす全二重音声対話。OpenAI GPT-Live や Google Gemini Live API が代表。",
+      "whenToUse": "人間同士のようなテンポで雑談・相談したいときや、カメラ・画面を見せながらリアルタイムに案内を受けたいとき",
+      "prompt": "割り込みや相槌が自然にでき、カメラ・画面共有も見ながら会話できる全二重のライブ音声対話（GPT-Live / Gemini Live API 相当）で設計して",
+      "tags": [
+        "音声AI",
+        "Live",
+        "GPT-Live",
+        "Gemini Live",
+        "全二重",
+        "割り込み",
+        "映像共有"
+      ]
+    },
+    {
+      "id": "voice-realtime-control",
+      "category": "voice",
+      "name": "リアルタイム音声制御（Realtime）",
+      "enName": "Realtime Voice & Tool Control",
+      "summary": "発話終了検知（VAD）を軸に、1つの低遅延セッション内で音声対話と関数・MCP実行、電話回線（SIP）接続を厳密に制御する方式。OpenAI Realtime API・Deepgram Voice Agent・ElevenLabs Conversational AI など。",
+      "whenToUse": "電話応対（IVR/SIP）、予約確認やDB検索を確実に挟む業務ボット、イベント単位で細かく制御したいとき",
+      "prompt": "OpenAI Realtime API や Deepgram Voice Agent を使い、VAD検知・MCPツール呼び出し・電話(SIP)連携をイベント単位で制御できる音声ボット構成にして",
+      "tags": [
+        "音声AI",
+        "Realtime",
+        "VAD",
+        "SIP",
+        "電話応対",
+        "MCP",
+        "Deepgram",
+        "ElevenLabs"
+      ]
+    },
+    {
+      "id": "voice-live-translate",
+      "category": "voice",
+      "name": "リアルタイム同時通訳（Live Translate）",
+      "enName": "Streaming Speech-to-Speech Translation",
+      "summary": "話し終わりを待たず、話者のペースに合わせて別言語の音声へ即座に変換し続ける同時通訳。OpenAI Realtime Translate や Google Gemini Live のライブ翻訳が代表。",
+      "whenToUse": "海外とのオンライン会議や多言語の窓口案内など、会話のテンポを止めずにリアルタイム通訳したいとき",
+      "prompt": "発話終了を待たずストリーミングで多言語音声へ同時通訳できるライブ翻訳（OpenAI Realtime Translate / Gemini Live 相当）を組み込んで",
+      "tags": [
+        "音声AI",
+        "同時通訳",
+        "翻訳",
+        "Translate",
+        "ストリーミング",
+        "多言語"
+      ]
+    },
+    {
+      "id": "voice-tts",
+      "category": "voice",
+      "name": "音声合成（TTS / 読み上げ）",
+      "enName": "Text-to-Speech (TTS)",
+      "summary": "入力テキストから自然な抑揚・息遣い・感情を乗せた音声を生成する一方向の読み上げAPI。表現力重視の ElevenLabs v4、多言語・コスパ重視の Gemini TTS / Chirp、超低遅延の Cartesia、OpenAI TTS など。",
+      "whenToUse": "動画ナレーション・案内アナウンス・読み上げ機能など、決まった台本を狙い通りの声とトーンで音声化したいとき",
+      "prompt": "台本テキストにトーンや間の指示を添えて、ElevenLabs v4 や Gemini TTS / OpenAI TTS で自然なナレーション音声（WAV/MP3）を生成して",
+      "tags": [
+        "音声AI",
+        "TTS",
+        "読み上げ",
+        "ElevenLabs",
+        "Gemini TTS",
+        "Chirp",
+        "Cartesia",
+        "ナレーション"
+      ]
+    },
+    {
+      "id": "voice-design-clone",
+      "category": "voice",
+      "name": "声デザイン・クローン（Voices）",
+      "enName": "Voice Design & Cloning",
+      "summary": "言葉の説明から新しい声を作る「Voice Design」と、同意済みの参照音声から声質を再現する「Voice Cloning」。OpenAI Voices・ElevenLabs・Gemini Voice Replication など。",
+      "whenToUse": "サービスのブランドボイス統一、キャラクターボイスの作成、自社オリジナルの案内音声を登録して使い回したいとき",
+      "prompt": "テキスト記述による Voice Design（OpenAI Voices / ElevenLabs 等）でブランド用のカスタム声を作り、同意とAI音声の明示ルールを守って運用して",
+      "tags": [
+        "音声AI",
+        "Voices",
+        "Voice Design",
+        "ボイスクローン",
+        "ElevenLabs",
+        "OpenAI Voices",
+        "Gemini"
+      ]
+    },
+    {
+      "id": "voice-streaming-stt",
+      "category": "voice",
+      "name": "ストリーミング文字起こし（Streaming STT）",
+      "enName": "Streaming Speech-to-Text / ASR",
+      "summary": "録音完了を待たず、話している最中から数百ミリ秒単位で暫定→確定テキストへ変換し続ける音声認識（ASR）。OpenAI Realtime Whisper・Deepgram Nova / Flux・Google Chirp など。",
+      "whenToUse": "会議のリアルタイム議事録、音声入力UI、コールセンターのリアルタイム字幕やモニタリングを組みたいとき",
+      "prompt": "WebSocketで音声を流し、Deepgram や OpenAI Realtime Whisper / Google Chirp で暫定→確定テキストを低遅延表示するストリーミングSTTを組んで",
+      "tags": [
+        "音声AI",
+        "STT",
+        "ASR",
+        "文字起こし",
+        "Whisper",
+        "Deepgram",
+        "Chirp",
+        "議事録"
+      ]
+    },
+    {
+      "id": "voice-s2s-vs-pipeline",
+      "category": "voice",
+      "name": "ネイティブ音声（S2S）vs パイプライン型",
+      "enName": "Speech-to-Speech vs STT-LLM-TTS Pipeline",
+      "summary": "STT→LLM→TTS を繋ぐパイプライン型は各社ベストを組み合わせやすく制御性が高い。音声直接入出力のネイティブS2Sは1段で超低遅延・声の感情まで理解できる。",
+      "whenToUse": "Gemini Live / GPT-Live 一発で組むか、Deepgram＋好きなLLM＋ElevenLabs で分業するかを設計段階で選ぶとき",
+      "prompt": "超低遅延と自然な抑揚重視ならネイティブS2S、聞き取り精度やモデル差し替え・コスト最適化重視なら STT→LLM→TTS パイプライン型で比較設計して",
+      "tags": [
+        "音声AI",
+        "S2S",
+        "パイプライン",
+        "アーキテクチャ",
+        "低遅延",
+        "Gemini Live",
+        "Deepgram",
+        "ElevenLabs"
       ]
     }
   ]
